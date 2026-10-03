@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 PROJECT ?= $(notdir $(CURDIR))
 COMPOSE := docker compose -p $(PROJECT) -f deploy/docker-compose.yml
+API_DIR := apps/api
 
 .PHONY: help bootstrap dev test lint up down logs eval backup
 
@@ -10,14 +11,14 @@ help: ## 列出所有命令
 bootstrap: ## 初始化本地环境（复制 .env、检查依赖）
 	@bash scripts/bootstrap.sh
 
-dev: ## 本地开发启动（Day07 接入 apps/api）
-	@echo "TODO: dev"
+dev: ## 启动 API（热重载，:8000）
+	cd $(API_DIR) && uv run uvicorn app.main:app --reload --port 8000
 
-test: ## 运行测试（Day07 接入 pytest）
-	@echo "TODO: test"
+test: ## 运行 API 测试
+	cd $(API_DIR) && uv run pytest -q
 
-lint: ## 代码检查（Day07 接入 ruff）
-	@echo "TODO: lint"
+lint: ## ruff 检查 + 格式检查
+	cd $(API_DIR) && uv run ruff check . && uv run ruff format --check .
 
 up: ## 启动 compose 服务
 	$(COMPOSE) up -d
