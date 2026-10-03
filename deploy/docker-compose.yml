@@ -1,0 +1,6 @@
+services:
+  whoami:
+    image: traefik/whoami:latest # 返回请求信息的极小 HTTP 服务
+    ports:
+      - "8081:80"
+    restart: "no"
