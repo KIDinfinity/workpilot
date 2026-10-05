@@ -36,9 +36,10 @@ def _retryable(exc: BaseException) -> bool:
 
 class LLMGateway:
     def __init__(self, settings: Settings, client: Any | None = None, backoff_s: float = 0.5):
-        self.model = settings.llm_model
+        self.model = settings.llm_model_name
         self.max_attempts = settings.llm_max_attempts
         self.backoff_s = backoff_s  # 测试传 0，免等待
+        self._extra_body = settings.llm_extra_body  # 供应商额外字段（豆包默认关思考）
         self._client = client or AsyncOpenAI(
             base_url=settings.llm_base_url,
             api_key=settings.llm_api_key.get_secret_value(),
@@ -58,7 +59,7 @@ class LLMGateway:
                 with attempt:
                     attempts = attempt.retry_state.attempt_number
                     resp = await self._client.chat.completions.create(
-                        model=self.model, messages=messages, **kw
+                        model=self.model, messages=messages, extra_body=self._extra_body, **kw
                     )
         except Exception as e:
             ms = int((time.perf_counter() - start) * 1000)

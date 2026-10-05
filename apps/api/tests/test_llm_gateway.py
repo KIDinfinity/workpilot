@@ -40,9 +40,8 @@ class FakeCompletions:
 def make_gateway(outcomes):
     fake = FakeCompletions(outcomes)
     client = SimpleNamespace(chat=SimpleNamespace(completions=fake))
-    return LLMGateway(
-        Settings(_env_file=None, llm_api_key=FAKE_KEY), client=client, backoff_s=0
-    ), fake
+    settings = Settings(_env_file=None, llm_provider="deepseek", deepseek_api_key=FAKE_KEY)
+    return LLMGateway(settings, client=client, backoff_s=0), fake
 
 
 def test_success_returns_usage():
@@ -76,7 +75,7 @@ def test_timeout_exhausted_returns_504_without_key():
 
 
 @pytest.mark.live
-def test_live_deepseek_smoke():
+def test_live_provider_smoke():
     s = get_settings()
     if not s.llm_api_key.get_secret_value():
         pytest.skip("LLM_API_KEY 未配置")
