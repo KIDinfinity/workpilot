@@ -1,13 +1,32 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.core.config import get_settings
-from app.routes import health
+from app.core.errors import register_error_handlers
+from app.llm.gateway import LLMGateway
+from app.routes import chat, health
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.gateway = LLMGateway(get_settings())  # 进程级单例，复用 HTTP 连接池
+    yield
+    await app.state.gateway.aclose()
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="WorkPilot API", version=settings.app_version)
+    logging.basicConfig(
+        level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s"
+    )
+    for noisy in ("httpx", "openai"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+    app = FastAPI(title="WorkPilot API", version=settings.app_version, lifespan=lifespan)
+    register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(chat.router)
     return app
 
 

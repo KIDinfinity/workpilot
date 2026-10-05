@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # 本文件在 workpilot/apps/api/app/core/config.py
@@ -19,6 +20,12 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "test", "prod"] = "dev"  # 对应 APP_ENV（大小写不敏感）
     log_level: str = "INFO"
     app_version: str = "0.0.1"
+
+    llm_base_url: str = "https://api.deepseek.com"
+    llm_api_key: SecretStr = SecretStr("")  # SecretStr：print / repr 显示为 **********
+    llm_model: str = "deepseek-chat"
+    llm_timeout_s: float = 30.0
+    llm_max_attempts: int = 3
 
 
 @lru_cache
