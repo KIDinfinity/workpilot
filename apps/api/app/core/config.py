@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 30.0
     llm_max_attempts: int = 3
 
+    # 版本化 prompt 目录（仓库根/prompts/*.vN.md）
+    prompts_dir: Path = ROOT_DIR / "prompts"
+
     @property
     def llm_base_url(self) -> str:
         return PROVIDERS[self.llm_provider].base_url

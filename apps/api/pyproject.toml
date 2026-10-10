@@ -10,6 +10,7 @@ dependencies = [
     "fastapi>=0.142.2",
     "openai>=3.24.0",
     "pydantic-settings>=2.15.0",
+    "pyyaml>=6.0.3",
     "tenacity>=9.1.4",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -18,14 +19,16 @@ dependencies = [
 dev = [
     "httpx>=0.28.1",
     "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
     "ruff>=0.16.10",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]          # 让 tests 能 import app（本项目不作为包安装）
 testpaths = ["tests"]
-markers = ["live: 调用真实外部 API（需要 .env 密钥，会产生费用）"]
-addopts = "-m 'not live'"
+asyncio_mode = "auto"       # async def 测试无需逐个加 @pytest.mark.asyncio
+markers = ["llm: 调用真实 LLM API（需要 .env 密钥、产生费用；默认跳过：pytest -m 'not llm'）"]
+addopts = "-m 'not llm'"
 
 [tool.ruff]
 line-length = 100

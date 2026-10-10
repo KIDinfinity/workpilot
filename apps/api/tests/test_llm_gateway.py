@@ -20,7 +20,7 @@ MSGS = [{"role": "user", "content": "ping"}]
 def ok_resp(text="pong"):
     return SimpleNamespace(
         model="fake-model",
-        usage=SimpleNamespace(prompt_tokens=5, completion_tokens=1),
+        usage=SimpleNamespace(prompt_tokens=5, completion_tokens=1, total_tokens=6),
         choices=[SimpleNamespace(message=SimpleNamespace(content=text))],
     )
 
@@ -47,7 +47,7 @@ def make_gateway(outcomes):
 def test_success_returns_usage():
     gw, fake = make_gateway([ok_resp()])
     r = asyncio.run(gw.chat(MSGS))
-    assert (r.content, r.prompt_tokens, fake.calls) == ("pong", 5, 1)
+    assert (r.content, r.usage.prompt_tokens, r.usage.total_tokens, fake.calls) == ("pong", 5, 6, 1)
 
 
 def test_retry_then_success():
@@ -74,10 +74,10 @@ def test_timeout_exhausted_returns_504_without_key():
     assert FAKE_KEY not in r.text and fake.calls == 3
 
 
-@pytest.mark.live
+@pytest.mark.llm
 def test_live_provider_smoke():
     s = get_settings()
     if not s.llm_api_key.get_secret_value():
         pytest.skip("LLM_API_KEY 未配置")
     r = asyncio.run(LLMGateway(s).chat([{"role": "user", "content": "只回复 pong"}], max_tokens=5))
-    assert r.content and r.prompt_tokens > 0
+    assert r.content and r.usage.prompt_tokens > 0

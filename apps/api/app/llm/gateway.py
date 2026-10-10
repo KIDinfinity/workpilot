@@ -14,7 +14,7 @@ from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait
 
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.llm.schemas import ChatResult
+from app.llm.schemas import ChatResult, Usage
 
 log = logging.getLogger("workpilot.llm")
 
@@ -79,8 +79,12 @@ class LLMGateway:
         result = ChatResult(
             content=resp.choices[0].message.content or "",
             model=resp.model,
-            prompt_tokens=usage.prompt_tokens if usage else 0,
-            completion_tokens=usage.completion_tokens if usage else 0,
+            usage=Usage(
+                prompt_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+                completion_tokens=getattr(usage, "completion_tokens", 0) or 0,
+                total_tokens=getattr(usage, "total_tokens", 0) or 0,
+                cache_hit_tokens=getattr(usage, "prompt_cache_hit_tokens", 0) or 0,
+            ),
             latency_ms=ms,
         )
         log.info(
@@ -89,8 +93,8 @@ class LLMGateway:
             result.model,
             attempts,
             ms,
-            result.prompt_tokens,
-            result.completion_tokens,
+            result.usage.prompt_tokens,
+            result.usage.completion_tokens,
         )
         return result  # 注意：日志只记元数据，不记 messages 内容与 key
 

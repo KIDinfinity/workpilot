@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.llm.gateway import LLMGateway
-from app.routes import chat, health
+from app.routes import chat, health, structured
 
 
 @asynccontextmanager
@@ -27,6 +27,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(chat.router)
+    app.include_router(structured.router)
     return app
 
 
