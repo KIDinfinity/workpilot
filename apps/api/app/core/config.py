@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     # 版本化 prompt 目录（仓库根/prompts/*.vN.md）
     prompts_dir: Path = ROOT_DIR / "prompts"
 
+    # ===== 成本计量（价格每百万 tokens，未配置则 cost=None，不猜）=====
+    price_currency: str = "CNY"
+    price_input_hit_per_m: float | None = None     # 每百万 tokens，缓存命中输入
+    price_input_miss_per_m: float | None = None    # 每百万 tokens，缓存未命中输入
+    price_output_per_m: float | None = None        # 每百万 tokens，输出
+    llm_log_path: Path = ROOT_DIR / "data" / "logs" / "llm_calls.jsonl"
+
     @property
     def llm_base_url(self) -> str:
         return PROVIDERS[self.llm_provider].base_url

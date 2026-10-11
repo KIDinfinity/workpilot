@@ -26,6 +26,10 @@ class ChatResult(BaseModel):
     model: str
     usage: Usage
     latency_ms: int
+    request_id: str = ""
+    cost: float | None = None
+    ttft_ms: int | None = None          # 首 token 延迟，仅流式
+    usage_estimated: bool = False
 
 
 # ===== Structured Output（Day11）=====
