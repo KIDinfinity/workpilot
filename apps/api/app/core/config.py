@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     price_output_per_m: float | None = None        # 每百万 tokens，输出
     llm_log_path: Path = ROOT_DIR / "data" / "logs" / "llm_calls.jsonl"
 
+    # ===== 对象存储 MinIO（S3 兼容，ingest --upload-raw 用）=====
+    minio_endpoint: str = "http://localhost:9000"
+    minio_access_key: str = ""
+    minio_secret_key: SecretStr = SecretStr("")
+
     @property
     def llm_base_url(self) -> str:
         return PROVIDERS[self.llm_provider].base_url
