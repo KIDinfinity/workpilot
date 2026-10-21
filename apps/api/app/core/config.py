@@ -47,6 +47,26 @@ class Settings(BaseSettings):
     minio_access_key: str = ""
     minio_secret_key: SecretStr = SecretStr("")
 
+    # ===== Embedding（bge-m3，1024 维）=====
+    embedding_base_url: str = "http://localhost:11434/v1"  # EMBEDDING_BASE_URL
+    embedding_api_key: str = "ollama"                      # EMBEDDING_API_KEY（Ollama 忽略值）
+    embedding_model: str = "bge-m3"                        # EMBEDDING_MODEL
+    embed_dim: int = 1024
+    embed_batch: int = 32
+
+    # ===== 向量库 Qdrant =====
+    qdrant_url: str = "http://localhost:6333"  # QDRANT_URL
+
+    # ===== Chunking（W5 实验直接改参数换 collection 重建）=====
+    chunk_size: int = 600
+    chunk_overlap: int = 100
+    workspace: str = "default"
+
+    # ===== RAG 检索 / 带引用回答（Day17）=====
+    top_k: int = 5
+    score_threshold: float | None = None  # 今天先不设，看完分数分布再定
+    answer_prompt: str = "qa_answer.v1"
+
     @property
     def llm_base_url(self) -> str:
         return PROVIDERS[self.llm_provider].base_url
@@ -72,3 +92,7 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     """进程内只解析一次 .env；测试中用 dependency_overrides 替换。"""
     return Settings()
+
+
+# 模块级单例，供非 DI 场景（RAG ingest / embed / store）直接 import 使用
+settings = get_settings()

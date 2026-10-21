@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.15.0",
     "pypdf>=6.21.1",
     "pyyaml>=6.0.3",
+    "qdrant-client>=1.19.1",
     "tenacity>=9.1.4",
     "trafilatura>=2.3.1",
     "uvicorn[standard]>=0.54.0",
