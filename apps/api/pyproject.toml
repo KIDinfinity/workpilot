@@ -10,6 +10,7 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "boto3>=1.43.114",
     "fastapi>=0.142.2",
+    "fastembed>=0.9.1",
     "markdownify>=1.2.3",
     "openai>=3.24.0",
     "pydantic-settings>=2.15.0",
@@ -35,6 +36,10 @@ testpaths = ["tests"]
 asyncio_mode = "auto"       # async def 测试无需逐个加 @pytest.mark.asyncio
 markers = ["llm: 调用真实 LLM API（需要 .env 密钥、产生费用；默认跳过：pytest -m 'not llm'）"]
 addopts = "-m 'not llm'"
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
 
 [tool.ruff]
 line-length = 100

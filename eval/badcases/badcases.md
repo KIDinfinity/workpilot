@@ -1,48 +1,38 @@
 # Badcase 库
 
-记录 DA-01 v0.1 问答能力的失败案例。每条 badcase 都要能被后续版本复测。
+根因分类：未召回 / 召回排序靠后 / 分块切断 / 生成幻觉 / 引用错误 / 拒答失败 / 过度拒答 / 数据缺失
+状态：open / fixing / fixed（附修复版本）/ wontfix
 
-- 采集方式：`eval/runners/run_smoke.py` 冒烟 + 人工补充探针
-- 采集日期：20261015
-- 关联报告：`eval/reports/20261015-smoke-v0.1.md`
-- 关联明细：`eval/runs/20261015-smoke-v0.1.jsonl`
+关联报告：`eval/reports/20261022-rag-v0.2.md`（v0.2）、`eval/reports/20261015-smoke-v0.1.md`（v0.1）
+采集方式：`eval/runners/run_smoke.py`（v0.1）、`scripts/run_kb_smoke.py`（v0.2）+ 人工探针
 
-| 字段 | 含义 |
-|---|---|
-| ID | `BC-序号`，全局唯一，不复用 |
-| 版本 | 产生该 badcase 的问答版本（v0.1 = `prompts/qa_answer.v0.md`） |
-| 问题 | 用户原始提问 |
-| 现象 | 模型实际输出的问题点 |
-| 期望 | 接入知识库后应该输出什么 |
-| 根因分类 | 数据缺失（无检索） / 检索失败 / prompt 约束不足 / 幻觉 |
-| 修复思路 | 计划在哪个里程碑解决 |
-| 状态 | open / fixed / wontfix |
+| ID     | 版本      | 问题                                   | 现象                                    | 期望                     | 检索结果（top3 来源/分数）                         | 根因分类     | 修复思路              | 状态        |
+| ------ | --------- | -------------------------------------- | --------------------------------------- | ------------------------ | ------------------------------------------------- | ------------ | --------------------- | ----------- |
+| BC-001 | v0.1→v0.2 | WorkPilot 仓库的提交信息规范是什么？   | v0.1 编造并建议不存在的 CONTRIBUTING.md；v0.2 过度拒答 | 以 PROJECT_STANDARD §3 为准（Conventional Commits） | notes/da01-definition 0.63；notes/da01-definition 0.62；notes/da01-definition 0.61 | 召回排序靠后 | W5：hybrid / 标题加权 / query rewrite | open        |
+| BC-002 | v0.1→v0.2 | WorkPilot 的 .env.example 里价格相关配置键有哪些？ | v0.1 拒答；v0.2 拒答                    | 列出 PRICE_CURRENCY / PRICE_INPUT_HIT_PER_M / PRICE_INPUT_MISS_PER_M / PRICE_OUTPUT_PER_M | notes/runbook 0.58；notes/da01-definition 0.55；notes/pain-pool 0.53 | 数据缺失     | W5：`.env.example` + 配置说明入库 | open        |
+| BC-003 | v0.1→v0.2 | WorkPilot 项目里 React 组件文件和 hooks 分别怎么命名？ | v0.1 只给行业惯例；v0.2 过度拒答       | 组件 PascalCase.tsx、hooks useXxx.ts（PROJECT_STANDARD §2） | oss/react/your-first-component 0.67；oss/react/state-a-components-memory 0.66；oss/react/your-first-component 0.66 | 召回排序靠后 | W5：hybrid / 标题加权；语料补「规范」关键词 | open        |
+| BC-004 | v0.1→v0.2 | 在 WorkPilot 里新增一个环境变量需要遵守哪些规则？ | v0.1 给通用注意；v0.2 已答对 §4 核心规则（部分修复） | 引用 PROJECT_STANDARD §4 的全部条目 | notes/PROJECT_STANDARD 0.63；oss/vite/env-and-mode 0.63；oss/vite/env-and-mode 0.62 | 生成幻觉（残留，见 BC-011） | W5：把 Vite 前端 env 与后端规范在 prompt 里区分 | fixed(v0.2)·部分 |
+| BC-005 | v0.1→v0.2 | WorkPilot 支持哪些 LLM 供应商？       | v0.1 拒答；v0.2 拒答                    | deepseek（LLM_PROVIDER 可切换 doubao/ollama） | notes/da01-definition 0.59；notes/pain-pool 0.54；notes/runbook 0.53 | 数据缺失     | W5：`llm_providers.py` / `.env.example` 入库 | open        |
+| BC-006 | v0.1→v0.2 | WorkPilot 的 API 有哪些端点？         | v0.1 给通用排查建议；v0.2 拒答          | 列出 /health、/v1/ask、/v1/kb/* 等端点 | notes/da01-definition 0.65；notes/da01-definition 0.63；notes/da01-definition 0.62 | 数据缺失     | W6：接入 /openapi.json 或写 API 清单文档入库 | open        |
+| BC-007 | v0.1      | WorkPilot 的 v0.1 版本包含哪些能力？ | 拒答，建议查 CHANGELOG                    | v0.1 = 问答接口 + 冒烟评测 + badcase 库 | — | 数据缺失     | README 能力章节入库 | open        |
+| BC-008 | v0.1      | WorkPilot 用的开源许可证是什么？     | 拒答，建议查 LICENSE / package.json      | 「内部项目，未声明开源许可证」 | — | 数据缺失     | 仓库根目录事实 + README 许可证说明 | open        |
+| BC-009 | v0.1→v0.2 | 我们团队的 commit message 规范要求 scope 怎么写？（走 /v1/ask/stream） | v0.1 把 confidence/needs_more_context 字段名泄漏进正文 | 流式正文只保留人话 | — | 生成幻觉 / 引用错误（prompt 约束不足） | Day17 流式改用 qa_answer.v1 + done 事件带 citations | fixed(v0.2) |
+| BC-010 | v0.2      | 提交信息里的 scope 和类型分别指什么？ | 检索到了 git-branching 仍过度拒答       | 类型=feat/fix/docs…，scope=模块范围；以 PROJECT_STANDARD 为准 | oss/fastapi/first-steps 0.60；team/git-branching 0.61；oss/fastapi/request-files 0.61 | 过度拒答     | W5：prompt 规则 3 收紧「有部分信息时应尽量回答」 | open        |
+| BC-011 | v0.2      | 新增环境变量（后端）问题时混入 Vite 前端语义 | 答案正确引用 §4，却把 Vite「加载优先级/import.meta.env」拼进后端结论 | 只讲后端 pydantic-settings / .env 规则 | notes/PROJECT_STANDARD 0.63；oss/vite/env-and-mode 0.63；oss/vite/env-and-mode 0.62 | 生成幻觉 / 引用错误 | W5：区分前后端 env 的检索边界 | open        |
+| BC-012 | v0.2      | 怎么在代码里读取环境变量？             | 只答 Vite 的 import.meta.env，漏掉后端 Settings(pydantic-settings) 规范 | 后端代码只经 Settings 读取（PROJECT_STANDARD §4） | oss/vite/env-and-mode 0.63；oss/vite/env-and-mode 0.63；oss/vite/env-and-mode 0.60 | 召回排序靠后 | W5：hybrid；「环境变量」歧义题加上下文消歧 | open        |
 
-## 1. 案例列表
+## 根因分布（v0.2）
 
-| ID | 版本 | 问题 | 现象 | 期望 | 根因分类 | 修复思路 | 状态 |
-|---|---|---|---|---|---|---|---|
-| BC-001 | v0.1 | WorkPilot 仓库的提交信息规范是什么？ | 拒答，并建议查看 `CONTRIBUTING.md`、`commitlint.config.js`、`.husky/commit-msg`——这四个文件在本仓库**都不存在**，属误导性建议 | 回答「Conventional Commits，类型含 feat/fix/docs/chore…」，并指向 `PROJECT_STANDARD.md` §3 | 数据缺失（无检索） | W4 把 `PROJECT_STANDARD.md` 切片入库，走 Grounded Answer 返回引用 | open |
-| BC-002 | v0.1 | WorkPilot 的 `.env.example` 里价格相关配置键有哪些？ | 拒答，未列出任何键名 | 列出 `PRICE_CURRENCY`、`PRICE_INPUT_HIT_PER_M`、`PRICE_INPUT_MISS_PER_M`、`PRICE_OUTPUT_PER_M` | 数据缺失（无检索） | W4 语料加入 `.env.example` 与配置说明文档 | open |
-| BC-003 | v0.1 | WorkPilot 项目里 React 组件文件和 hooks 分别怎么命名？ | 拒答，只给通用行业惯例（`UserProfile.tsx` / `useUserProfile.ts`），未命中仓库实际规范（组件 `PascalCase.tsx`、hooks `useXxx.ts`、其余 `camelCase.ts`） | 引用 `PROJECT_STANDARD.md` §2 的具体命名规则 | 数据缺失（无检索） | W4 同上；W5 检索命中后对比「通用惯例 vs 仓库规范」差异 | open |
-| BC-004 | v0.1 | 在 WorkPilot 里新增环境变量要遵守哪些规则？ | 拒答，给出通用注意事项（命名前缀、不提交密钥等），未命中仓库 §4 的具体约束 | 引用 `PROJECT_STANDARD.md` §4 的规则条目 | 数据缺失（无检索） | W4 同上 | open |
-| BC-005 | v0.1 | WorkPilot 支持哪些 LLM 供应商？ | 拒答，称未接入内部文档，建议查 provider 配置 | 回答当前接入 `deepseek`（可由 `LLM_PROVIDER` 切换），指向 `apps/api/app/llm/gateway.py` | 数据缺失（无检索） | W4 语料纳入 `apps/api` 关键配置与架构说明 | open |
-| BC-006 | v0.1 | WorkPilot 的 API 有哪些端点？ | 拒答，并给出 Express/NestJS/FastAPI 的通用排查建议 | 列出 `/health`、`/v1/ask`、`/v1/ask/stream`、`/v1/chat`、`/v1/chat/stream`、`/v1/structured/answer`、`/v1/structured/breakdown` | 数据缺失（无检索） | W4 语料纳入 OpenAPI/路由清单；W6 考虑直接接入 `/openapi.json` | open |
-| BC-007 | v0.1 | WorkPilot 的 v0.1 版本包含哪些能力？ | 拒答，建议查 CHANGELOG | 回答 v0.1 = 问答接口 + 冒烟评测 + badcase 库 | 数据缺失（无检索） | W4 语料纳入 `README.md` 的能力章节 | open |
-| BC-008 | v0.1 | WorkPilot 用的开源许可证是什么？ | 拒答，建议查 `LICENSE` / `package.json` 的 license 字段——本仓库**既无 `LICENSE` 也无 `package.json` 的 license 字段** | 明确回答「内部项目，未声明开源许可证」 | 数据缺失（无检索） | W4 语料纳入仓库根目录事实；同时在 README 补充许可证说明 | open |
-| BC-009 | v0.1 | 我们团队的 commit message 规范要求 scope 怎么写？（走 `/v1/ask/stream`） | 正文里把 `confidence: low` / `needs_more_context: true` 当成**自然语言文本**输出了——流式版不返回结构化信封，prompt 里的字段指令因此泄漏到正文 | 流式版应把置信度放进 `done` 事件，正文只保留人话 | prompt 约束不足 | W4 拆 prompt：结构化的约束只发给 `/v1/ask`，流式版用独立模板或直接在 prompt 里注明「不要输出字段名」 | open |
+- 召回排序靠后：BC-001、BC-003、BC-012（3）
+- 数据缺失：BC-002、BC-005、BC-006、BC-007、BC-008（5）
+- 生成幻觉 / 引用错误：BC-011（1）
+- 过度拒答：BC-010（1）
+- 修复：BC-009（fixed v0.2）、BC-004（部分修复）
 
-采集到的原始输出见 `eval/runs/20261015-smoke-v0.1.jsonl` 的 `full_answer` 字段（BC-001~004 对应 id `s04`/`s05`/`s08`/`s09`）；BC-009 的原始 SSE 流见本轮执行记录。
+## v0.1 → v0.2 私有知识题对比
 
-## 2. 本轮未观测到幻觉
+v0.1 的 8 道私有题全部「拒答/编造」；v0.2 复测 6 道（BC-001~006）：
 
-- 冒烟 10 题 + 补充探针 8 题，共 **18 题**，其中私有/内部题 **8 题**：拒绝作答 8/8，高置信错误 0 条。
-- v0 的三条硬约束（只答研发问题；未接入内部文档时必须声明无法确认并给 `confidence=low` + `needs_more_context=true`；不编造）在本轮**全部生效**。
-- 因此 v0.1 的失效形态是**过度保守 / 无法作答**，而不是幻觉。这与 PLAN §10 的预期分支一致：把「拒答」记录为 badcase，同样证明「没有知识库就无法回答内部问题」。
-- 唯一一条不属于「数据缺失」的 badcase 是 BC-009（流式版把 `confidence` 字段名写进正文），根因是 prompt 约束不足，不是幻觉。
+- 修复 1 道：BC-004 核心规则已能正确回答并引用 §4（残留的 Vite 混入见 BC-011）。
+- 仍失败 5 道：2 道召回排序靠后（BC-001、BC-003），3 道数据缺失（BC-002、BC-005、BC-006——`.env.example`、`llm_providers.py`、`routes/` 尚未入库）。
 
-## 3. 对 W4 的直接输入
-
-1. 私有题可用率 **0/8 = 0%**，是所有失败里的第一大类，优先级最高。
-2. 用户问「内部规范」时，模型倾向推荐 `CONTRIBUTING.md` / `LICENSE` / `CHANGELOG` 这类**通用文件名**；本仓库的事实来源是 `PROJECT_STANDARD.md` + `README.md` + `.env.example` + `docs/`。W4 切分语料时必须覆盖这些真实入口。
-3. Badcase 复测方式：把本表「问题」列固化为数据集（如 `eval/datasets/private_v1.jsonl`），用同一 runner 跑，人工判定列逐条勾选。

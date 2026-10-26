@@ -105,6 +105,32 @@ curl -N -s http://localhost:8000/v1/ask/stream \
 模板放在 `prompts/<name>.v<N>.md`，YAML front matter 记录 `id` / `version` / `model` / `changelog`；
 响应中的 `prompt` 字段即「名称.版本」。模板有 `lru_cache`，改完需重启服务。
 
+## v0.2（2026-10-22）· RAG MVP
+
+- 能力：md/pdf/html 导入 → 标题感知分块 → bge-m3 → Qdrant；`/v1/kb/ask`（引用 + 拒答）、`/v1/kb/ask/stream`、`/v1/kb/search`、`/v1/kb/docs`
+- 语料：49 篇 / 1077 分块（来源与许可见 `docs/product/corpus-sources.md`）
+- 种子集 20 题：来源命中 13/15，库外拒答 5/5，人工正确 16/20（`eval/reports/20261022-rag-v0.2.md`）
+- 对比 v0.1：私有知识题 从「拒答/编造」→ BC-004 已正确引用、BC-001/003 召回排序靠后、BC-002/005/006 数据缺失（详见 `eval/badcases/badcases.md`）
+- 已知问题：见 `eval/badcases/badcases.md`（open 10 条）
+
+### KB API 一览
+
+| 方法 | 路径 | 说明 |
+| ---- | ---- | ---- |
+| POST | `/v1/kb/search` | 检索 top-k，返回 `score/source/section` |
+| POST | `/v1/kb/ask` | 带 `[n]` 引用回答，含 `citations`；库外拒答 `refused=true` |
+| POST | `/v1/kb/ask/stream` | 先推 `retrieved` 再流式 `token`，`done` 含 citations |
+| GET | `/v1/kb/docs` | 文档列表与分块数 |
+
+```bash
+# 库内（带引用）
+curl -s localhost:8000/v1/kb/ask -H 'Content-Type: application/json' \
+  -d '{"question":"给 WorkPilot 打版本 tag 有什么约束？"}'
+# 库外（拒答）
+curl -s localhost:8000/v1/kb/ask -H 'Content-Type: application/json' \
+  -d '{"question":"Kubernetes 的 HPA 怎么配置？"}'
+```
+
 ## 评测
 
 冒烟评测（v0.1，10 题；需服务已启动）：
@@ -131,10 +157,18 @@ uv run --project apps/api python eval/runners/run_smoke.py 20261015  # 指定日
 cd apps/api && uv run pytest -m "not llm" -q
 ```
 
+RAG 种子集（v0.2，20 题；需服务已启动）：
+
+```bash
+uv run --project apps/api python scripts/run_kb_smoke.py
+# 产物：eval/reports/<日期>-rag-v0.2.md + eval/runs/<日期>-rag-v0.2.jsonl
+```
+
 ## 部署
 
 见 docs/runbook.md
-
+      | RAG MVP：导入 → 分块 → 检索 → 带引用回答 / 拒答       | ✅ W4   |
+| v0.3–v0.4 | 评测优化（hybrid/rerank）→ Web Console                | W5
 ## 路线图
 
 | 版本      | 内容                                                  | 状态   |

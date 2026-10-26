@@ -3,7 +3,7 @@ PROJECT ?= $(notdir $(CURDIR))
 COMPOSE := docker compose -p $(PROJECT) -f deploy/docker-compose.yml
 API_DIR := apps/api
 
-.PHONY: help bootstrap dev test lint up down logs eval backup
+.PHONY: help bootstrap dev test lint up down logs eval eval-rag backup
 
 help: ## 列出所有命令
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -31,6 +31,9 @@ logs: ## 跟踪 compose 日志
 
 eval: ## 运行评测（W5 接入）
 	@echo "TODO: eval"
+
+eval-rag: ## 运行 RAG 检索指标基线（可传 ARGS，如 ARGS="--with-answer"）
+	cd $(API_DIR) && PYTHONPATH=. uv run python ../../eval/runners/run_rag_eval.py --name rag-baseline $(ARGS)
 
 backup: ## 备份数据（W7 接入 deploy/scripts/backup.sh）
 	@echo "TODO: backup"

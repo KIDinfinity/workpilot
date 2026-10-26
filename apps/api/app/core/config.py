@@ -64,6 +64,7 @@ class Settings(BaseSettings):
 
     # ===== RAG 检索 / 带引用回答（Day17）=====
     top_k: int = 5
+    retrieval_mode: Literal["dense", "hybrid"] = "dense"  # RETRIEVAL_MODE（ADR 0003）
     score_threshold: float | None = None  # 今天先不设，看完分数分布再定
     answer_prompt: str = "qa_answer.v1"
 
