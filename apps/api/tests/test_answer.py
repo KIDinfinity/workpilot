@@ -1,5 +1,6 @@
 """answer.py 单测：不触真实 LLM 与真实检索。"""
 
+from app.core.config import settings
 from app.llm.schemas import ChatResult, Usage
 from app.rag.answer import REFUSAL, ask, build_context, extract_citations
 from app.rag.retrieve import Hit
@@ -69,4 +70,4 @@ async def test_ask_model_refusal(monkeypatch):
     ans = await ask("问题", FakeGW(f"{REFUSAL}与该问题相关的内容。"))
     assert ans.refused is True
     assert ans.citations == []
-    assert ans.prompt == "qa_answer.v1"
+    assert ans.prompt == settings.answer_prompt

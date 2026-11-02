@@ -3,7 +3,7 @@ PROJECT ?= $(notdir $(CURDIR))
 COMPOSE := docker compose -p $(PROJECT) -f deploy/docker-compose.yml
 API_DIR := apps/api
 
-.PHONY: help bootstrap dev test lint up down logs eval eval-rag backup
+.PHONY: help bootstrap dev test lint up down logs eval eval-rag eval-rag-judge backup web web-build web-types
 
 help: ## 列出所有命令
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -35,5 +35,17 @@ eval: ## 运行评测（W5 接入）
 eval-rag: ## 运行 RAG 检索指标基线（可传 ARGS，如 ARGS="--with-answer"）
 	cd $(API_DIR) && PYTHONPATH=. uv run python ../../eval/runners/run_rag_eval.py --name rag-baseline $(ARGS)
 
+eval-rag-judge: ## 运行 RAG 生成质量与 judge 评测
+	cd $(API_DIR) && PYTHONPATH=. uv run python ../../eval/runners/run_rag_eval.py --with-answer --judge --name rag-v0.3 $(ARGS)
+
 backup: ## 备份数据（W7 接入 deploy/scripts/backup.sh）
 	@echo "TODO: backup"
+
+web: ## 启动前端（Vite，:5173，代理 /v1 到 :8000）
+	cd apps/web && pnpm dev
+
+web-build: ## 构建前端
+	cd apps/web && pnpm build
+
+web-types: ## 从运行中的 API 生成前端类型
+	cd apps/web && pnpm gen:api
