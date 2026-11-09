@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.core.llm_providers import PROVIDERS
@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["dev", "test", "prod"] = "dev"  # 对应 APP_ENV（大小写不敏感）
     log_level: str = "INFO"
+    log_json: bool = True  # LOG_JSON=0 切回纯文本日志（本地调试用）
     app_version: str = "0.0.1"
 
     # ===== 数据库（Day24 会话 / 消息 / 反馈）=====
@@ -74,6 +75,26 @@ class Settings(BaseSettings):
     retrieval_mode: Literal["dense", "hybrid"] = "dense"  # RETRIEVAL_MODE（ADR 0003）
     score_threshold: float | None = None  # 今天先不设，看完分数分布再定
     answer_prompt: str = "qa_answer.v1"
+
+    @model_validator(mode="after")
+    def _validate_runtime(self) -> "Settings":
+        """fail fast：缺密钥 / prod 用本机 Ollama 时，进程启动即失败而非等首个请求报错。
+
+        - test 环境用注入的假 Settings，跳过真实密钥与 prod 约束。
+        - 密钥缺失不在此处打印密钥本身，只指明缺哪个字段。
+        """
+        if self.app_env == "test":
+            return self
+        if self.app_env == "prod":
+            if self.embedding_api_key in ("", "ollama"):
+                raise ValueError("APP_ENV=prod 需要真实的 EMBEDDING_API_KEY（SiliconFlow）")
+            if ":11434" in self.embedding_base_url:
+                raise ValueError("APP_ENV=prod 不能使用本机 Ollama 作为 embedding")
+        if self.llm_provider != "ollama" and not self.llm_api_key.get_secret_value():
+            raise ValueError(
+                f"LLM_PROVIDER={self.llm_provider} 需要 {self.llm_provider.upper()}_API_KEY"
+            )
+        return self
 
     @property
     def llm_base_url(self) -> str:

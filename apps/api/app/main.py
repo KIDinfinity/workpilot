@@ -5,6 +5,8 @@ from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.core.logging import setup_logging
+from app.core.middleware import RequestIdMiddleware
 from app.db.session import init_db
 from app.llm.gateway import LLMGateway
 from app.routes import ask, chat, conversations, health, kb, structured
@@ -20,13 +22,12 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    logging.basicConfig(
-        level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s"
-    )
+    setup_logging(settings.log_level, settings.log_json)
     for noisy in ("httpx", "openai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     app = FastAPI(title="WorkPilot API", version=settings.app_version, lifespan=lifespan)
     register_error_handlers(app)
+    app.add_middleware(RequestIdMiddleware)
     app.include_router(health.router)
     app.include_router(chat.router)
     app.include_router(structured.router)

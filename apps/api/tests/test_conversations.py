@@ -47,7 +47,7 @@ def test_feedback_down_requires_reason():
     with TestClient(app) as client:  # 触 lifespan 只初始化真实库；路由走 override 的内存库
         r = client.post(f"/v1/messages/{mid}/feedback", json={"rating": "down"})
     assert r.status_code == 422
-    assert "reason" in r.json()["detail"]
+    assert "reason" in r.json()["error"]["message"]
 
 
 def test_feedback_re_rate_updates_not_inserts():
