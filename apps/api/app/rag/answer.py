@@ -40,6 +40,8 @@ class KBAnswer(BaseModel):
     usage: Usage | None = None
     cost: float | None = None
     latency_ms: int
+    conversation_id: str | None = None   # Day24 落库后回填（仅 /v1/kb/ask 非流式）
+    message_id: str | None = None
 
 
 def build_context(hits: list[Hit]) -> str:

@@ -1,9 +1,11 @@
 .DEFAULT_GOAL := help
-PROJECT ?= $(notdir $(CURDIR))
-COMPOSE := docker compose -p $(PROJECT) -f deploy/docker-compose.yml
+PROJECT ?= workpilot
+# --env-file .env 让 ${MINIO_ACCESS_KEY} 等从仓库根 .env 插值（compose 默认只读 deploy/.env）
+COMPOSE := docker compose -p $(PROJECT) --env-file .env -f deploy/docker-compose.yml
 API_DIR := apps/api
+BASE ?= http://localhost:8080
 
-.PHONY: help bootstrap dev test lint up down logs eval eval-rag eval-rag-judge backup web web-build web-types
+.PHONY: help bootstrap dev test lint up down logs ps seed eval eval-rag eval-rag-judge backup web web-build web-types
 
 help: ## 列出所有命令
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -20,14 +22,20 @@ test: ## 运行 API 测试
 lint: ## ruff 检查 + 格式检查
 	cd $(API_DIR) && uv run ruff check . && uv run ruff format --check .
 
-up: ## 启动 compose 服务
-	$(COMPOSE) up -d
+up: ## 构建并启动全栈（api + web + qdrant + minio，浏览器 :8080）
+	$(COMPOSE) up -d --build
 
-down: ## 停止并移除 compose 服务
+down: ## 停止并移除 compose 服务（保留命名卷数据）
 	$(COMPOSE) down
 
 logs: ## 跟踪 compose 日志
 	$(COMPOSE) logs -f --tail=100
+
+ps: ## 查看 compose 服务状态与健康检查
+	$(COMPOSE) ps
+
+seed: ## 上传 data/sample 公开样例到知识库（云端：make seed BASE=https://域名）
+	BASE=$(BASE) ./scripts/seed_sample.sh
 
 eval: ## 运行评测（W5 接入）
 	@echo "TODO: eval"

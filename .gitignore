@@ -27,6 +27,8 @@ pnpm-debug.log*
 data/*
 !data/README.md
 !data/sample/
+# API 的 SQLite 会话库（运行时生成，不入库）
+apps/api/data/
 # 评测运行明细（报告在 eval/reports/ 提交）
 eval/runs/
 # 运行时产物

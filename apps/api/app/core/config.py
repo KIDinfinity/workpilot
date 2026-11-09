@@ -9,7 +9,9 @@ from app.core.llm_providers import PROVIDERS
 
 # 本文件在 workpilot/apps/api/app/core/config.py
 # parents[0]=core [1]=app [2]=api [3]=apps [4]=workpilot（仓库根，.env 所在）
-ROOT_DIR = Path(__file__).resolve().parents[4]
+# 容器内源码被拷到 /app/app（只有 3 层父目录），退到 /app；PROMPTS_DIR 等仍可被环境变量覆盖
+_SRC = Path(__file__).resolve()
+ROOT_DIR = _SRC.parents[4] if len(_SRC.parents) > 4 else _SRC.parents[2]
 
 
 class Settings(BaseSettings):
@@ -22,6 +24,11 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "test", "prod"] = "dev"  # 对应 APP_ENV（大小写不敏感）
     log_level: str = "INFO"
     app_version: str = "0.0.1"
+
+    # ===== 数据库（Day24 会话 / 消息 / 反馈）=====
+    # 与 .env / .env.example 的 DATABASE_URL 保持一致（W6 SQLite，W19 改 Postgres）。
+    # 相对 apps/api 运行目录；默认值仅在 .env 未配置时生效。
+    database_url: str = "sqlite:///./data/app.db"
 
     # ===== LLM（供应商预设见 app/core/llm_providers.py）=====
     # 切换供应商只改 LLM_PROVIDER 一行；两个 key 分开存，切回来不用重填

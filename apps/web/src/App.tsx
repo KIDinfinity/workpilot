@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from "react-router";
 import ChatPage from "./pages/ChatPage";
+import KnowledgePage from "./pages/KnowledgePage";
 
 function Nav() {
   const cls = ({ isActive }: { isActive: boolean }) =>
@@ -25,6 +26,7 @@ export default function App() {
       <main className="flex-1 min-h-0">
         <Routes>
           <Route path="/" element={<ChatPage />} />
+          <Route path="/kb" element={<KnowledgePage />} />
         </Routes>
       </main>
     </div>
