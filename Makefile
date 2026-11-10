@@ -5,7 +5,7 @@ COMPOSE := docker compose -p $(PROJECT) --env-file .env -f deploy/docker-compose
 API_DIR := apps/api
 BASE ?= http://localhost:8080
 
-.PHONY: help bootstrap dev test lint up down logs ps seed eval eval-rag eval-rag-judge backup web web-build web-types
+.PHONY: help bootstrap dev test lint up down logs ps seed eval eval-rag eval-rag-judge backup deploy web web-build web-types
 
 help: ## 列出所有命令
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -48,6 +48,9 @@ eval-rag-judge: ## 运行 RAG 生成质量与 judge 评测
 
 backup: ## 备份数据（W7 接入 deploy/scripts/backup.sh）
 	@echo "TODO: backup"
+
+deploy: ## 部署到生产服务器（DEPLOY_HOST 默认 wp-prod）
+	DEPLOY_HOST=$(or $(DEPLOY_HOST),wp-prod) ./deploy/scripts/deploy.sh
 
 web: ## 启动前端（Vite，:5173，代理 /v1 到 :8000）
 	cd apps/web && pnpm dev
