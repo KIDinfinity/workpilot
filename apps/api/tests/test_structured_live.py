@@ -1,6 +1,6 @@
 """Step5 · 真实 LLM 的 5 输入通过率（需要 .env 密钥、产生费用）。
 
-跑法：cd apps/api && uv run pytest -m llm -s -q
+跑法：cd apps/api && uv run pytest -m live -s -q
 
 统计口径：
 - final      = 最终校验通过（允许 1 次错误回灌重试）
@@ -18,7 +18,7 @@ from app.llm.prompts import load_prompt
 from app.llm.schemas import StructuredAnswer, TaskBreakdown
 from app.llm.structured import StructuredError
 
-pytestmark = pytest.mark.llm
+pytestmark = pytest.mark.live
 
 
 def _shape(data) -> str:

@@ -1,4 +1,4 @@
-"""文档助手 v0 路由测试：注入 FakeGW，不触真实 LLM（默认 -m 'not llm' 即可跑）。"""
+"""文档助手 v0 路由测试：注入 FakeGW，不触真实 LLM（默认 -m 'not live' 即可跑）。"""
 
 import json
 

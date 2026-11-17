@@ -74,7 +74,7 @@ def test_timeout_exhausted_returns_504_without_key():
     assert FAKE_KEY not in r.text and fake.calls == 3
 
 
-@pytest.mark.llm
+@pytest.mark.live
 def test_live_provider_smoke():
     s = get_settings()
     if not s.llm_api_key.get_secret_value():
