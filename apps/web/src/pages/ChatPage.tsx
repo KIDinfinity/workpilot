@@ -10,6 +10,7 @@ import { CitationPanel } from "../components/CitationPanel";
 import { ConversationList } from "../components/ConversationList";
 import { FeedbackBar } from "../components/FeedbackBar";
 import { useStreamingAnswer } from "../hooks/useStreamingAnswer";
+import { uuid } from "../lib/uuid";
 import type { Citation } from "../types/ui";
 
 type ChatMessage = {
@@ -57,7 +58,7 @@ export default function ChatPage() {
   const busy = status === "retrieving" || status === "streaming";
 
   const push = (m: Omit<ChatMessage, "id">) => {
-    const id = crypto.randomUUID();
+    const id = uuid();
     setMessages((prev) => [...prev, { id, ...m }]);
     return id;
   };
@@ -123,7 +124,7 @@ export default function ChatPage() {
       const msgs = await api.listMessages(id);
       setMessages(
         msgs.map((m) => ({
-          id: m.id ?? crypto.randomUUID(),
+          id: m.id ?? uuid(),
           role: m.role === "user" ? "user" : "assistant",
           content: m.content,
           citations: parseCitations(m.citations_json),

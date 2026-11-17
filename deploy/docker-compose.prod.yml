@@ -1,9 +1,8 @@
 # 生产 compose：以 deploy/docker-compose.yml（dev）为底复制，只改 prod 差异。
 # 关键差异：
 #   - api 用 SiliconFlow Embedding（与 dev 同模型 bge-m3，1024 维）
-#   - web 暴露 80/443，Caddy 自动 HTTPS + basic_auth
+#   - web 只暴露 80，Caddy 走 HTTP + basic_auth（IP 直连，域名/TLS 留作后续优化）
 #   - qdrant / minio 不写 ports（只在 compose 内网可达，不暴露公网）
-#   - caddy-data / caddy-config 持久化证书（丢了会重复申请触发 CA 限流）
 name: workpilot
 
 services:
@@ -37,16 +36,12 @@ services:
 
   web:
     build: { context: .., dockerfile: apps/web/Dockerfile }
-    ports: ["80:80", "443:443", "443:443/udp"]
+    ports: ["80:80"]
     environment:
-      WP_DOMAIN: ${WP_DOMAIN}
-      ACME_EMAIL: ${ACME_EMAIL}
       BASIC_AUTH_USER: ${BASIC_AUTH_USER}
       BASIC_AUTH_HASH: ${BASIC_AUTH_HASH}
     volumes:
       - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data # 证书持久化：丢了会重复申请触发 CA 限流
-      - caddy-config:/config
     depends_on:
       api: { condition: service_healthy }
     restart: unless-stopped
@@ -80,5 +75,3 @@ volumes:
   api-data:
   qdrant-data:
   minio-data:
-  caddy-data:
-  caddy-config:
