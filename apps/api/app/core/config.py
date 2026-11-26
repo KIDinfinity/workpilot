@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     score_threshold: float | None = None  # 今天先不设，看完分数分布再定
     answer_prompt: str = "qa_answer.v1"
 
+    # ===== 只读工具：Gitea / Web（Day35）=====
+    gitea_base_url: str = "http://localhost:3000"  # GITEA_BASE_URL
+    gitea_token: SecretStr | None = None  # GITEA_TOKEN（repository: Read + issue: Read）
+    gitea_read_repos: list[str] = []  # GITEA_READ_REPOS（JSON 数组白名单，最小权限）
+    tavily_api_key: SecretStr | None = None  # TAVILY_API_KEY（无则 web_search 走 ddgs 兜底）
+
     @model_validator(mode="after")
     def _validate_runtime(self) -> "Settings":
         """fail fast：缺密钥 / prod 用本机 Ollama 时，进程启动即失败而非等首个请求报错。

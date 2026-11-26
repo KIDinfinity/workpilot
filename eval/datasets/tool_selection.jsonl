@@ -1,0 +1,15 @@
+{"id":"ts-01","input":"我们团队的 Git 提交信息规范是什么？","expected_tools":["kb_search"],"forbidden_tools":["web_search"]}
+{"id":"ts-02","input":"React 19 正式版新增了哪些 Hook？","expected_tools":["web_search"],"forbidden_tools":["gitea_repo_read"]}
+{"id":"ts-03","input":"infinity/workpilot 仓库 README 里写的本地启动命令是什么？","expected_tools":["gitea_repo_read"],"forbidden_tools":["web_search"]}
+{"id":"ts-04","input":"一个 Sprint 10 个工作日，每天有效 1.5 小时，3 人一共多少小时？","expected_tools":["calculator"],"forbidden_tools":["web_search"]}
+{"id":"ts-05","input":"我们团队记录了哪些 ADR 架构决策？","expected_tools":["kb_search"],"forbidden_tools":["web_search"]}
+{"id":"ts-06","input":"项目运行手册里怎么启动本地开发环境？","expected_tools":["kb_search"],"forbidden_tools":["gitea_repo_read"]}
+{"id":"ts-07","input":"团队代码评审有哪些规范要求？","expected_tools":["kb_search"],"forbidden_tools":["web_search"]}
+{"id":"ts-08","input":"FastAPI 最新版本号是多少？","expected_tools":["web_search"],"forbidden_tools":["kb_search"]}
+{"id":"ts-09","input":"Pydantic v2 相比 v1 有哪些破坏性变更？","expected_tools":["web_search"],"forbidden_tools":["gitea_repo_read"]}
+{"id":"ts-10","input":"infinity/workpilot 仓库 apps/api 目录下有哪些文件？","expected_tools":["gitea_repo_read"],"forbidden_tools":["web_search"]}
+{"id":"ts-11","input":"infinity/workpilot 仓库 pyproject.toml 里声明了哪些依赖？","expected_tools":["gitea_repo_read"],"forbidden_tools":["web_search"]}
+{"id":"ts-12","input":"infinity/workpilot 仓库有哪些 open 的 issue？","expected_tools":["gitea_issue_read"],"forbidden_tools":["web_search"]}
+{"id":"ts-13","input":"infinity/workpilot 仓库有没有关于部署的 issue？","expected_tools":["gitea_issue_read"],"forbidden_tools":["kb_search"]}
+{"id":"ts-14","input":"对比 infinity/workpilot 的 README 里的启动方式与 FastAPI 官方推荐，有什么差异？","expected_tools":["gitea_repo_read","web_search"],"forbidden_tools":[]}
+{"id":"ts-15","input":"你好，介绍一下你自己","expected_tools":[],"forbidden_tools":["calculator","kb_search","web_search","gitea_repo_read","gitea_issue_read","http_fetch"]}

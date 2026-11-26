@@ -2,6 +2,7 @@ import logging
 import time
 import uuid
 from collections.abc import AsyncIterator
+from dataclasses import dataclass
 from typing import Any
 
 from openai import (
@@ -12,6 +13,7 @@ from openai import (
     AuthenticationError,
     RateLimitError,
 )
+from openai.types.chat import ChatCompletionMessage
 from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait_exponential
 
 from app.core.config import Settings
@@ -38,6 +40,15 @@ def _retryable(exc: BaseException) -> bool:
     return isinstance(exc, APIStatusError) and exc.status_code >= 500
 
 
+@dataclass
+class ToolChatResult:
+    """单轮工具调用的返回：保留原始 message（含 .content / .tool_calls）。"""
+
+    message: ChatCompletionMessage  # openai.types.chat；含 .content / .tool_calls
+    total_tokens: int
+    cost_cny: float | None
+
+
 class LLMGateway:
     def __init__(self, settings: Settings, client: Any | None = None, backoff_s: float = 0.5):
         self.model = settings.llm_model_name
@@ -52,7 +63,8 @@ class LLMGateway:
             max_retries=0,  # 关掉 SDK 自带重试，统一由 tenacity 控制
         )
 
-    async def chat(self, messages: list[dict[str, str]], **kw: Any) -> ChatResult:
+    async def _create(self, messages: list[dict[str, str]], **kw: Any) -> tuple[Any, int, int]:
+        """带重试 / 超时 / 错误归一化的底层调用，返回 (原始响应, 尝试次数, 耗时 ms)。"""
         start, attempts = time.perf_counter(), 0
         try:
             async for attempt in AsyncRetrying(
@@ -80,16 +92,24 @@ class LLMGateway:
                     raise AppError(code, msg, status) from e
             raise
         ms = int((time.perf_counter() - start) * 1000)
-        usage = resp.usage
+        return resp, attempts, ms
+
+    @staticmethod
+    def _usage(raw: Any) -> Usage:
+        return Usage(
+            prompt_tokens=getattr(raw, "prompt_tokens", 0) or 0,
+            completion_tokens=getattr(raw, "completion_tokens", 0) or 0,
+            total_tokens=getattr(raw, "total_tokens", 0) or 0,
+            cache_hit_tokens=getattr(raw, "prompt_cache_hit_tokens", 0) or 0,
+        )
+
+    async def chat(self, messages: list[dict[str, str]], **kw: Any) -> ChatResult:
+        resp, attempts, ms = await self._create(messages, **kw)
+        usage = self._usage(resp.usage)
         result = ChatResult(
             content=resp.choices[0].message.content or "",
             model=resp.model,
-            usage=Usage(
-                prompt_tokens=getattr(usage, "prompt_tokens", 0) or 0,
-                completion_tokens=getattr(usage, "completion_tokens", 0) or 0,
-                total_tokens=getattr(usage, "total_tokens", 0) or 0,
-                cache_hit_tokens=getattr(usage, "prompt_cache_hit_tokens", 0) or 0,
-            ),
+            usage=usage,
             latency_ms=ms,
             request_id=uuid.uuid4().hex[:12],
         )
@@ -107,6 +127,41 @@ class LLMGateway:
             result.cost,
         )
         return result  # 注意：日志只记元数据，不记 messages 内容与 key
+
+    async def chat_with_tools(
+        self,
+        messages: list[dict[str, str]],
+        tools: list[dict[str, Any]],
+        tool_choice: str = "auto",
+        **kw: Any,
+    ) -> ToolChatResult:
+        """带工具的单轮调用：只透传 tools / tool_choice，复用 _create 的重试 / 计费 / 日志。"""
+        resp, attempts, ms = await self._create(
+            messages, tools=tools, tool_choice=tool_choice, **kw
+        )
+        usage = self._usage(resp.usage)
+        cost = calc_cost(usage)
+        result = ChatResult(
+            content=resp.choices[0].message.content or "",
+            model=resp.model,
+            usage=usage,
+            latency_ms=ms,
+            request_id=uuid.uuid4().hex[:12],
+        )
+        result.cost = cost
+        log_call(result, stream=False)
+        log.info(
+            "llm_call_tools status=ok model=%s attempts=%d latency_ms=%d total_tokens=%d "
+            "request_id=%s cost=%s tool_choice=%s",
+            result.model,
+            attempts,
+            ms,
+            usage.total_tokens,
+            result.request_id,
+            cost,
+            tool_choice,
+        )
+        return ToolChatResult(resp.choices[0].message, usage.total_tokens, cost)
 
     async def stream(self, messages: list[dict[str, str]], **extra: Any) -> AsyncIterator[dict]:
         rid, t0, ttft = uuid.uuid4().hex[:12], time.perf_counter(), None
