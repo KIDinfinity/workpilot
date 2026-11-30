@@ -59,3 +59,19 @@ async def generate_structured[T: BaseModel](
                 },
             ]
     raise StructuredError(f"{model_cls.__name__} 校验失败：{last_err}")
+
+
+async def generate_structured_with_usage(
+    model_cls: type[BaseModel],
+    messages: list[dict[str, str]],
+    *,
+    gw: LLMGateway,
+    **extra: object,
+) -> tuple[BaseModel, dict[str, float]]:
+    """generate_structured 的变体：额外返回 {"tokens": ..., "cost_cny": ...}。
+
+    Agent 循环（Day37 loop_v0）需要逐次累计 token 与成本，故把 ChatResult 的
+    usage/cost 拍平成 usage 字典；不改原函数，避免影响 /v1/extract 等调用方。
+    """
+    obj, res = await generate_structured(model_cls, messages, gw=gw, **extra)
+    return obj, {"tokens": float(res.usage.total_tokens), "cost_cny": res.cost or 0.0}
