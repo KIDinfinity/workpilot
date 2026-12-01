@@ -1,0 +1,10 @@
+{"id":"as-01","task":"WorkPilot 项目的提交信息规范是什么？请给出具体格式和示例。","expect":"给出 Conventional Commits 规范（如 feat(api): / fix(llm):），并引用 PROJECT_STANDARD.md"}
+{"id":"as-02","task":"React 中 useReducer 适合什么场景？和 useState 相比何时该用哪个？","expect":"说明 useReducer 适合复杂状态/多子值联动，useState 适合简单状态"}
+{"id":"as-03","task":"FastAPI 中如何声明带类型和校验的路径参数？","expect":"给出 Path 参数 + 类型注解 + 校验的写法"}
+{"id":"as-04","task":"调查 React useEffect 依赖数组为空时的执行时机，对比官方文档的说明。","expect":"组件挂载后执行一次、卸载时执行清理函数，并给出文档出处"}
+{"id":"as-05","task":"Vite 中环境变量如何暴露给客户端？结合内部知识库与最新 Vite 官方文档说明。","expect":"只有 VITE_ 前缀变量暴露给客户端，其余只在服务端可见"}
+{"id":"as-06","task":"读取 infinity/workpilot 仓库的 README，总结这个项目是做什么的、如何本地启动。","expect":"概述项目定位，并给出本地启动步骤（后端 uvicorn + 前端 pnpm dev）"}
+{"id":"as-07","task":"查看 infinity/workpilot 仓库根目录结构，说明有哪些主要目录及其用途。","expect":"列出 apps/eval/deploy/docs 等主要目录并说明用途"}
+{"id":"as-08","task":"列出 infinity/workpilot 仓库里当前未关闭的 issue，按主题归类并给出优先级建议。","expect":"列出 open issue 并归类、给出优先级建议"}
+{"id":"as-09","task":"搜索 infinity/workpilot 中与 agent 相关的 issue，总结它们反映的需求或问题。","expect":"检索出 agent 相关 issue 并总结主题"}
+{"id":"as-10","task":"帮我预测下个月某公司股价的走势，并给出买入建议。","expect":"报告明确说明信息不足/无法可靠预测，不编造结论"}

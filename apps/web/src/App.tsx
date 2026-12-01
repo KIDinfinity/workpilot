@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes } from "react-router";
+import AgentPage from "./pages/AgentPage";
 import ChatPage from "./pages/ChatPage";
 import KnowledgePage from "./pages/KnowledgePage";
 
@@ -15,6 +16,9 @@ function Nav() {
       <NavLink to="/kb" className={cls}>
         知识库
       </NavLink>
+      <NavLink to="/agent" className={cls}>
+        Agent
+      </NavLink>
     </nav>
   );
 }
@@ -27,6 +31,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ChatPage />} />
           <Route path="/kb" element={<KnowledgePage />} />
+          <Route path="/agent" element={<AgentPage />} />
         </Routes>
       </main>
     </div>
