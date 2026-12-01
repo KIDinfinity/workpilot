@@ -72,3 +72,36 @@ class KBDocument(SQLModel, table=True):
     chunks: int = 0
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
+
+
+# ===== Agent 运行记录（Day38）=====
+# 一次把 W11–W12 要用的可空字段加上，避免 SQLite 无迁移时改表。
+
+
+class AgentRun(SQLModel, table=True):
+    """一次 Agent 运行：任务 → 状态 → 报告，可按 run_id 回放全部步骤。"""
+
+    id: str = Field(primary_key=True)
+    task: str
+    status: str = "running"  # running | succeeded | failed | waiting_approval
+    agent_version: str = "v0"
+    conversation_id: str | None = Field(default=None, index=True)  # W12 Day43 使用
+    pending_action: str | None = None  # W12 Day45 使用（JSON 文本）
+    stop_reason: str | None = None
+    total_tokens: int = 0
+    cost_cny: float = 0.0
+    report_md: str | None = None
+    error: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+    finished_at: datetime | None = None
+
+
+class AgentStep(SQLModel, table=True):
+    """一次运行的单个事件：payload 存 AgentEvent.model_dump_json() 的只读快照。"""
+
+    id: int | None = Field(default=None, primary_key=True)
+    run_id: str = Field(foreign_key="agentrun.id", index=True)
+    seq: int
+    type: str
+    payload: str
+    created_at: datetime = Field(default_factory=utcnow)

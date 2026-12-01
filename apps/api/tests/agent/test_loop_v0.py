@@ -8,7 +8,7 @@ loop_v0 通过 `steps.plan_step` 等模块属性调用（`from app.agent import 
 import pytest
 
 from app.agent import loop_v0, steps
-from app.agent.schemas import Decision, Plan, PlanStep, ToolCallReq
+from app.agent.schemas import Decision, Finding, Plan, PlanStep, ResearchReport, ToolCallReq
 from app.tools.registry import ToolResult
 
 USAGE = {"tokens": 100, "cost_cny": 0.0}
@@ -36,13 +36,17 @@ def patch_steps(monkeypatch):
     async def decide_step(s):
         return Decision(action="continue", reason="继续"), USAGE
 
-    async def final_answer(s):
-        return "ok", USAGE
+    async def synthesize(s):
+        r = ResearchReport(
+            title="t", summary="s", findings=[Finding(claim="c")], conflicts=[],
+            open_questions=[], sources=[],
+        )
+        return r, "# t\n", USAGE
 
     patch("plan_step", plan_step)
     patch("choose_action", choose_action)
     patch("decide_step", decide_step)
-    patch("final_answer", final_answer)
+    patch("synthesize", synthesize)
     return patch
 
 

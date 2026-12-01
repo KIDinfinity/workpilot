@@ -9,7 +9,17 @@ from __future__ import annotations
 import json
 
 import app.tools.builtin  # noqa: F401  导入即注册全部内置工具
-from app.agent.schemas import AgentState, Decision, Plan, PlanStep, ToolCallReq
+from app.agent import report
+from app.agent.schemas import (
+    AgentState,
+    Decision,
+    Plan,
+    PlanStep,
+    ReportSource,
+    ResearchReport,
+    ResearchReportDraft,
+    ToolCallReq,
+)
 from app.core.config import settings
 from app.llm.gateway import LLMGateway
 from app.llm.prompts import load_prompt
@@ -28,16 +38,25 @@ def tool_catalog() -> str:
     )
 
 
-def obs_digest(s: AgentState, limit: int = 600) -> str:
-    """把观察压成一段可塞进提示词的摘要（截断控制 token 预算）。"""
-    return (
-        "\n".join(
-            f"[step {o.step_id}] {o.tool or '思考'} ok={o.ok} "
+def obs_digest(s: AgentState, limit: int = 600, table: list[ReportSource] | None = None) -> str:
+    """把观察压成一段可塞进提示词的摘要（截断控制 token 预算）。
+
+    传入 `table` 时把每条观察对应的来源编号（如 S1,S2）带上，让模型知道哪段内容
+    对应哪个 S；不传则维持 Day37 的纯文本摘要。
+    """
+    idx = {(t.kind, t.ref): t.id for t in table} if table else {}
+    parts = []
+    for o in s.observations:
+        srcs = ""
+        if o.sources and idx:
+            nums = [idx[(x.kind, x.ref)] for x in o.sources if (x.kind, x.ref) in idx]
+            if nums:
+                srcs = " (" + ",".join(nums) + ")"
+        parts.append(
+            f"[step {o.step_id}] {o.tool or '思考'} ok={o.ok}{srcs} "
             f"{(o.content or o.error or '')[:limit]}"
-            for o in s.observations
         )
-        or "（无）"
-    )
+    return "\n".join(parts) or "（无）"
 
 
 async def plan_step(s: AgentState) -> tuple[Plan, dict]:
@@ -84,14 +103,18 @@ async def decide_step(s: AgentState) -> tuple[Decision, dict]:
     return decision, usage
 
 
-async def final_answer(s: AgentState) -> tuple[str, dict]:
-    """Day37 简版：一次普通 chat 汇总；Day38 替换为 synthesize() 结构化报告。"""
-    msgs = [
-        {
-            "role": "system",
-            "content": "你是 WorkPilot 的总结助手。基于全部观察给出最终回答，注明信息来源。",
-        },
-        {"role": "user", "content": f"任务：{s.task}\n观察：\n{obs_digest(s)}"},
-    ]
-    res = await gateway.chat(msgs)
-    return res.content, {"tokens": res.usage.total_tokens, "cost_cny": res.cost or 0.0}
+async def synthesize(s: AgentState) -> tuple[ResearchReport, str, dict]:
+    """Day38 结构化报告：来源表由代码登记，模型只产出带编号的 draft。"""
+    table = report.build_source_table(s.observations)
+    src_txt = (
+        "\n".join(f"{t.id}: ({t.kind}) {t.title} {t.ref}" for t in table) or "（无来源）"
+    )
+    user = f"任务：{s.task}\n来源表：\n{src_txt}\n观察：\n{obs_digest(s, 1200, table=table)}"
+    draft, usage = await generate_structured_with_usage(
+        ResearchReportDraft,
+        [{"role": "system", "content": load_prompt("synthesizer.v1").body},
+         {"role": "user", "content": user}],
+        gw=gateway,
+    )
+    r = report.validate_draft(draft, table)
+    return r, report.render_markdown(r), usage

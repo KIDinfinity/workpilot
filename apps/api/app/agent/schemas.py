@@ -75,3 +75,43 @@ class AgentState(BaseModel):
     seen_calls: dict[str, int] = Field(default_factory=dict)
     final: str | None = None
     stop_reason: str | None = None
+
+
+# ===== 研究报告（Day38）：来源由系统登记，模型只引用编号 =====
+
+
+class Finding(BaseModel):
+    """单条发现：结论 + 引用来源编号（如 ["S1", "S3"]）。"""
+
+    claim: str = Field(..., max_length=400)
+    sources: list[str] = Field(default_factory=list)
+
+
+class ResearchReportDraft(BaseModel):
+    """LLM 只产出这一层：不含真实来源，只有编号引用。"""
+
+    title: str
+    summary: str = Field(..., description="先给结论，3–5 句")
+    findings: list[Finding] = Field(..., min_length=1, max_length=8)
+    conflicts: list[str] = Field(default_factory=list)
+    open_questions: list[str] = Field(default_factory=list)
+
+
+class ReportSource(BaseModel):
+    """来源表的一行：编号 → 真实出处，映射由代码根据工具结果生成。"""
+
+    id: str  # S1
+    kind: Literal["kb", "web", "gitea"]
+    ref: str  # chunk_id / url / repo:path
+    title: str = ""
+
+
+class ResearchReport(ResearchReportDraft):
+    """代码组装后的最终报告：在 draft 基础上回填真实来源表。
+
+    注意：draft 要求 ≥1 条 finding，但校验后可能全部因无可靠来源降级为
+    open_questions，故最终报告的 findings 允许为空（信息不足时如实呈现）。
+    """
+
+    findings: list[Finding] = Field(default_factory=list, max_length=8)
+    sources: list[ReportSource] = Field(default_factory=list)

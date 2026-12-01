@@ -1,0 +1,100 @@
+"""Agent Run（SSE）路由（Day38）。
+
+`POST /v1/agent/run` 以 SSE 实时推送全部步骤事件，并把运行落 SQLite（AgentRun /
+AgentStep）。`GET /v1/agent/runs/{id}` 按 run_id 回放 run + steps。
+
+流式响应一旦发出 200 与响应头，异常无法再改 HTTP 状态码，只能发 `error` 事件并
+在服务端把 run 置为 failed；详细异常只进日志 / 数据库，不向客户端泄露内部信息。
+"""
+
+import logging
+import uuid
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlmodel import col, select
+
+from app.agent import loop_v0
+from app.agent.schemas import AgentEvent
+from app.db.models import AgentRun, AgentStep, utcnow
+from app.db.session import get_session_ctx
+
+router = APIRouter(prefix="/v1/agent", tags=["agent"])
+log = logging.getLogger(__name__)
+
+
+class RunIn(BaseModel):
+    task: str = Field(..., min_length=4, max_length=2000)
+
+
+def sse(e: AgentEvent) -> str:
+    return f"data: {e.model_dump_json()}\n\n"
+
+
+@router.post("/run")
+async def run_agent(body: RunIn):
+    run_id = uuid.uuid4().hex
+    with get_session_ctx() as db:
+        db.add(AgentRun(id=run_id, task=body.task))
+        db.commit()
+
+    async def gen():
+        last_seq = 0
+        try:
+            async for e in loop_v0.run_events(body.task, run_id=run_id):
+                last_seq = e.seq
+                with get_session_ctx() as db:
+                    db.add(
+                        AgentStep(
+                            run_id=run_id, seq=e.seq, type=e.type, payload=e.model_dump_json()
+                        )
+                    )
+                    if e.type == "report":
+                        run = db.get(AgentRun, run_id)
+                        if run is not None:
+                            run.report_md = e.data["markdown"]
+                    if e.type == "done":
+                        run = db.get(AgentRun, run_id)
+                        if run is not None:
+                            run.status = "succeeded"
+                            run.stop_reason = e.data["stop_reason"]
+                            run.total_tokens = e.data["tokens"]
+                            run.cost_cny = e.data["cost_cny"]
+                            run.finished_at = utcnow()
+                    db.commit()
+                yield sse(e)
+        except Exception as exc:  # 头已发出，只能发 error 事件
+            log.exception("agent run failed run_id=%s", run_id)
+            with get_session_ctx() as db:
+                run = db.get(AgentRun, run_id)
+                if run is not None:
+                    run.status = "failed"
+                    run.error = str(exc)[:500]
+                    db.commit()
+            yield sse(
+                AgentEvent(
+                    type="error",
+                    run_id=run_id,
+                    seq=last_seq + 1,
+                    data={"message": "agent run failed", "retriable": True},
+                )
+            )
+
+    return StreamingResponse(
+        gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.get("/runs/{run_id}")
+def get_run(run_id: str):
+    with get_session_ctx() as db:
+        run = db.get(AgentRun, run_id)
+        if run is None:
+            raise HTTPException(404, "run not found")
+        steps = db.exec(
+            select(AgentStep).where(AgentStep.run_id == run_id).order_by(col(AgentStep.seq))
+        ).all()
+        return {"run": run, "steps": steps}

@@ -9,7 +9,7 @@ from app.core.logging import setup_logging
 from app.core.middleware import RequestIdMiddleware
 from app.db.session import init_db
 from app.llm.gateway import LLMGateway
-from app.routes import ask, chat, conversations, health, kb, structured
+from app.routes import agent, ask, chat, conversations, health, kb, structured
 
 
 @asynccontextmanager
@@ -34,6 +34,7 @@ def create_app() -> FastAPI:
     app.include_router(ask.router)
     app.include_router(kb.router)
     app.include_router(conversations.router)
+    app.include_router(agent.router)
     return app
 
 

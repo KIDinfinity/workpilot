@@ -115,16 +115,15 @@ async def run_events(
             # replan 超上限时退化为 continue，顺序执行剩余步骤直至停止。
             s.current += 1
 
-    # 即使超预算 / 超步数也再给一次汇总：返回「部分结论」而非空白。
-    s.final, u = await steps.final_answer(s)
+    # 即使超预算 / 超步数也再给一次结构化报告：返回「部分结论」而非空白。
+    report_obj, markdown, u = await steps.synthesize(s)
+    yield ev("report", {"report": report_obj.model_dump(), "markdown": markdown}, u)
     yield ev(
         "done",
         {
             "stop_reason": s.stop_reason,
-            "final": s.final,
             "steps": s.step_count,
             "tokens": s.tokens_used,
             "cost_cny": round(s.cost_cny, 4),
         },
-        u,
     )

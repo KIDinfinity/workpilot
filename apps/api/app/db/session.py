@@ -5,6 +5,7 @@
 """
 
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from sqlmodel import Session, SQLModel, create_engine
@@ -30,5 +31,12 @@ def init_db() -> None:
 
 
 def get_session() -> Iterator[Session]:
+    with Session(engine) as session:
+        yield session
+
+
+@contextmanager
+def get_session_ctx() -> Iterator[Session]:
+    """流式生成器（gen()）里用：自己开/关 Session，不依赖 FastAPI 依赖注入。"""
     with Session(engine) as session:
         yield session
