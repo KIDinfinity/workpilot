@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 30.0
     llm_max_attempts: int = 3
 
+    # ===== LLM 降级（Day41：主 provider 重试耗尽后切备用）=====
+    llm_fallback_base_url: str | None = None  # LLM_FALLBACK_BASE_URL（如 DashScope / Ollama 兼容入口）
+    llm_fallback_model: str | None = None     # LLM_FALLBACK_MODEL（如 qwen-plus / qwen2.5:7b）
+    llm_fallback_api_key: SecretStr | None = None  # LLM_FALLBACK_API_KEY（Ollama 填任意非空串）
+
+    # ===== LangGraph checkpointer（Day41：断点续跑）=====
+    checkpoint_db: str = "data/checkpoints.sqlite"  # CHECKPOINT_DB（相对 apps/api 运行目录）
+
     # 版本化 prompt 目录（仓库根/prompts/*.vN.md）
     prompts_dir: Path = ROOT_DIR / "prompts"
 

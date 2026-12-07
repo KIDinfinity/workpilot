@@ -63,14 +63,14 @@ def test_auth_error_not_retried():
     assert ei.value.code == "llm_auth_failed" and fake.calls == 1
 
 
-def test_timeout_exhausted_returns_504_without_key():
+def test_timeout_exhausted_returns_503_llm_unavailable():
     gw, fake = make_gateway([APITimeoutError(request=REQ)] * 3)
     app.dependency_overrides[get_gateway] = lambda: gw
     try:
         r = TestClient(app).post("/v1/chat", json={"messages": MSGS})
     finally:
         app.dependency_overrides.clear()
-    assert r.status_code == 504 and r.json()["error"]["code"] == "llm_timeout"
+    assert r.status_code == 503 and r.json()["error"]["code"] == "llm_unavailable"
     assert FAKE_KEY not in r.text and fake.calls == 3
 
 

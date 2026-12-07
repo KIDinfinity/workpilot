@@ -96,7 +96,7 @@ async def decide_step(s: AgentState) -> tuple[Decision, dict]:
     user = f"任务：{s.task}\n计划：{plan_txt}\n当前步骤序号：{s.current}\n观察：\n{obs_digest(s)}"
     decision, usage = await generate_structured_with_usage(
         Decision,
-        [{"role": "system", "content": load_prompt("decider.v1").body},
+        [{"role": "system", "content": load_prompt("decider.v1.1").body},
          {"role": "user", "content": user}],
         gw=gateway,
     )

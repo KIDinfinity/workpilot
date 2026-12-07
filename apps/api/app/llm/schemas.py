@@ -27,6 +27,7 @@ class ChatResult(BaseModel):
     usage: Usage
     latency_ms: int
     request_id: str = ""
+    provider: str | None = None         # 实际响应的 provider（降级时标记 fallback）
     cost: float | None = None
     ttft_ms: int | None = None          # 首 token 延迟，仅流式
     usage_estimated: bool = False

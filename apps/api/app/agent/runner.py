@@ -13,15 +13,20 @@ from app.agent.graph import build_graph
 from app.agent.schemas import AgentEvent
 from app.agent.state import initial_state
 
+_SENTINEL = object()
+
 
 async def run_v1_events(
-    task: str, *, run_id: str, graph=None
+    task: str, *, run_id: str, graph=None, input_state: dict | None = _SENTINEL
 ) -> AsyncIterator[AgentEvent]:
     graph = graph or build_graph()
     seq = itertools.count(1)
     totals = {"step_count": 0, "tokens_used": 0, "cost_cny": 0.0, "stop_reason": None}
     config = {"recursion_limit": 60, "configurable": {"thread_id": run_id}}
-    async for chunk in graph.astream(initial_state(task), config, stream_mode="updates"):
+    if input_state is _SENTINEL:
+        input_state = initial_state(task)
+    # input_state=None 表示「从 checkpoint 续跑」（resume）
+    async for chunk in graph.astream(input_state, config, stream_mode="updates"):
         for node, upd in chunk.items():
             upd = upd or {}
             totals.update({k: upd[k] for k in totals if k in upd})

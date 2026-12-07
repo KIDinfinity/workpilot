@@ -59,8 +59,11 @@ async def tools_node(st: ResearchState) -> dict:
                 latency_ms=r.latency_ms,
                 sources=r.sources,
             )
+    # 失败时额外把错误写进 errors，供 decider / 上层感知（观察里已有，这里方便聚合）
+    errors = [f"{pc['tool']}: {obs.error}"] if (not obs.ok and obs.error) else []
     return {
         "observations": [obs.model_dump(mode="json")],
+        "errors": errors,
         "step_count": st.get("step_count", 0) + 1,
         "seen_calls": seen,
         "pending_call": None,

@@ -40,6 +40,35 @@ def _retryable(exc: BaseException) -> bool:
     return isinstance(exc, APIStatusError) and exc.status_code >= 500
 
 
+class LLMUnavailable(AppError):
+    """所有 LLM provider 都已重试并失败；上层（节点 RetryPolicy）不应再重试，应快速失败。"""
+
+    def __init__(self, message: str = "all llm providers failed") -> None:
+        super().__init__("llm_unavailable", message, 503)
+
+
+@dataclass
+class Provider:
+    """单个 LLM provider：名称 + 独立 OpenAI 兼容客户端（SDK 重试已关闭）。"""
+
+    name: str
+    base_url: str
+    api_key: str
+    model: str
+    timeout_s: float
+    extra_body: dict[str, Any] | None = None
+    client: Any | None = None
+
+    def __post_init__(self) -> None:
+        if self.client is None:
+            self.client = AsyncOpenAI(
+                base_url=self.base_url,
+                api_key=self.api_key,
+                timeout=self.timeout_s,
+                max_retries=0,  # 重试统一由 tenacity 控制，避免叠加
+            )
+
+
 @dataclass
 class ToolChatResult:
     """单轮工具调用的返回：保留原始 message（含 .content / .tool_calls）。"""
@@ -50,49 +79,109 @@ class ToolChatResult:
 
 
 class LLMGateway:
-    def __init__(self, settings: Settings, client: Any | None = None, backoff_s: float = 0.5):
-        self.model = settings.llm_model_name
+    def __init__(
+        self,
+        settings: Settings,
+        client: Any | None = None,
+        backoff_s: float = 0.5,
+        fallback_client: Any | None = None,
+    ):
         self.max_attempts = settings.llm_max_attempts
-        self.timeout = settings.llm_timeout_s
         self.backoff_s = backoff_s  # 测试传 0，免等待
-        self._extra_body = settings.llm_extra_body  # 供应商额外字段（豆包默认关思考）
-        self._client = client or AsyncOpenAI(
-            base_url=settings.llm_base_url,
-            api_key=settings.llm_api_key.get_secret_value(),
-            timeout=settings.llm_timeout_s,
-            max_retries=0,  # 关掉 SDK 自带重试，统一由 tenacity 控制
-        )
+        self.providers = self._build_providers(settings, client, fallback_client)
+        # 主 provider 的引用保留给 stream 与日志等单 provider 场景（向后兼容）
+        primary = self.providers[0]
+        self.model = primary.model
+        self.timeout = primary.timeout_s
+        self._client = primary.client
 
-    async def _create(self, messages: list[dict[str, str]], **kw: Any) -> tuple[Any, int, int]:
-        """带重试 / 超时 / 错误归一化的底层调用，返回 (原始响应, 尝试次数, 耗时 ms)。"""
-        start, attempts = time.perf_counter(), 0
-        try:
-            async for attempt in AsyncRetrying(
-                stop=stop_after_attempt(self.max_attempts),
-                wait=wait_exponential(multiplier=self.backoff_s, max=8),
-                retry=retry_if_exception(_retryable),
-                reraise=True,  # 用尽后抛原始异常，而不是 tenacity.RetryError
-            ):
-                with attempt:
-                    attempts = attempt.retry_state.attempt_number
-                    resp = await self._client.chat.completions.create(
-                        model=self.model, messages=messages, extra_body=self._extra_body, **kw
-                    )
-        except Exception as e:
-            ms = int((time.perf_counter() - start) * 1000)
-            for exc_type, code, msg, status in _ERROR_MAP:
-                if isinstance(e, exc_type):
+    def _build_providers(
+        self, settings: Settings, client: Any | None, fallback_client: Any | None
+    ) -> list[Provider]:
+        providers = [
+            Provider(
+                name=settings.llm_provider,
+                base_url=settings.llm_base_url,
+                api_key=settings.llm_api_key.get_secret_value(),
+                model=settings.llm_model_name,
+                timeout_s=settings.llm_timeout_s,
+                extra_body=settings.llm_extra_body,
+                client=client,
+            )
+        ]
+        # 配置了 LLM_FALLBACK_BASE_URL + LLM_FALLBACK_MODEL 才启用降级
+        if settings.llm_fallback_base_url and settings.llm_fallback_model:
+            key = (
+                settings.llm_fallback_api_key.get_secret_value()
+                if settings.llm_fallback_api_key
+                else "ollama"
+            )
+            providers.append(
+                Provider(
+                    name="fallback",
+                    base_url=settings.llm_fallback_base_url,
+                    api_key=key,
+                    model=settings.llm_fallback_model,
+                    timeout_s=settings.llm_timeout_s,
+                    client=fallback_client,
+                )
+            )
+        return providers
+
+    async def _call_provider(self, p: Provider, messages: list[dict[str, str]], **kw: Any) -> tuple[Any, int]:
+        """单个 provider 的带重试调用，返回 (原始响应, 尝试次数)。用尽后抛原始异常。"""
+        attempts = 0
+        async for attempt in AsyncRetrying(
+            stop=stop_after_attempt(self.max_attempts),
+            wait=wait_exponential(multiplier=self.backoff_s, max=8),
+            retry=retry_if_exception(_retryable),
+            reraise=True,
+        ):
+            with attempt:
+                attempts = attempt.retry_state.attempt_number
+                resp = await p.client.chat.completions.create(
+                    model=p.model, messages=messages, extra_body=p.extra_body, **kw
+                )
+        return resp, attempts
+
+    @staticmethod
+    def _raise_normalized(e: Exception, model: str, provider: str, attempts: int, ms: int) -> None:
+        for exc_type, code, msg, status in _ERROR_MAP:
+            if isinstance(e, exc_type):
+                log.warning(
+                    "llm_call status=error code=%s model=%s provider=%s attempts=%d latency_ms=%d",
+                    code, model, provider, attempts, ms,
+                )
+                raise AppError(code, msg, status) from e
+        raise e
+
+    async def _create(self, messages: list[dict[str, str]], **kw: Any) -> tuple[Any, int, int, str]:
+        """带重试 / 降级 / 错误归一化的底层调用，返回 (原始响应, 尝试次数, 耗时 ms, provider)。"""
+        start = time.perf_counter()
+        last: BaseException | None = None
+        for i, p in enumerate(self.providers):
+            try:
+                resp, attempts = await self._call_provider(p, messages, **kw)
+            except Exception as e:
+                if _retryable(e):
+                    # 超时/连接/429/5xx：换备用 provider（降级）
+                    last = e
                     log.warning(
-                        "llm_call status=error code=%s model=%s attempts=%d latency_ms=%d",
-                        code,
-                        self.model,
-                        attempts,
-                        ms,
+                        "llm_fallback provider=%s error=%s", p.name, type(e).__name__
                     )
-                    raise AppError(code, msg, status) from e
-            raise
+                    continue
+                ms = int((time.perf_counter() - start) * 1000)
+                # 400/401 等「我们的问题」：不降级，立即归一化抛出
+                self._raise_normalized(e, p.model, p.name, 1, ms)
+            ms = int((time.perf_counter() - start) * 1000)
+            if i > 0:
+                log.warning("llm_fallback_used provider=%s reason=%s", p.name, type(last).__name__)
+            return resp, attempts, ms, p.name
         ms = int((time.perf_counter() - start) * 1000)
-        return resp, attempts, ms
+        log.error(
+            "llm_all_providers_failed error=%s latency_ms=%d", type(last).__name__, ms
+        )
+        raise LLMUnavailable() from last
 
     @staticmethod
     def _usage(raw: Any) -> Usage:
@@ -104,7 +193,7 @@ class LLMGateway:
         )
 
     async def chat(self, messages: list[dict[str, str]], **kw: Any) -> ChatResult:
-        resp, attempts, ms = await self._create(messages, **kw)
+        resp, attempts, ms, provider = await self._create(messages, **kw)
         usage = self._usage(resp.usage)
         result = ChatResult(
             content=resp.choices[0].message.content or "",
@@ -112,13 +201,15 @@ class LLMGateway:
             usage=usage,
             latency_ms=ms,
             request_id=uuid.uuid4().hex[:12],
+            provider=provider,
         )
         result.cost = calc_cost(result.usage)
-        log_call(result, stream=False)
+        log_call(result, stream=False, provider=provider)
         log.info(
-            "llm_call status=ok model=%s attempts=%d latency_ms=%d prompt_tokens=%d "
+            "llm_call status=ok model=%s provider=%s attempts=%d latency_ms=%d prompt_tokens=%d "
             "completion_tokens=%d request_id=%s cost=%s",
             result.model,
+            provider,
             attempts,
             ms,
             result.usage.prompt_tokens,
@@ -136,7 +227,7 @@ class LLMGateway:
         **kw: Any,
     ) -> ToolChatResult:
         """带工具的单轮调用：只透传 tools / tool_choice，复用 _create 的重试 / 计费 / 日志。"""
-        resp, attempts, ms = await self._create(
+        resp, attempts, ms, provider = await self._create(
             messages, tools=tools, tool_choice=tool_choice, **kw
         )
         usage = self._usage(resp.usage)
@@ -147,13 +238,15 @@ class LLMGateway:
             usage=usage,
             latency_ms=ms,
             request_id=uuid.uuid4().hex[:12],
+            provider=provider,
         )
         result.cost = cost
-        log_call(result, stream=False)
+        log_call(result, stream=False, provider=provider)
         log.info(
-            "llm_call_tools status=ok model=%s attempts=%d latency_ms=%d total_tokens=%d "
+            "llm_call_tools status=ok model=%s provider=%s attempts=%d latency_ms=%d total_tokens=%d "
             "request_id=%s cost=%s tool_choice=%s",
             result.model,
+            provider,
             attempts,
             ms,
             usage.total_tokens,
@@ -209,4 +302,5 @@ class LLMGateway:
         yield {"type": "done", "result": result}
 
     async def aclose(self) -> None:
-        await self._client.close()
+        for p in self.providers:
+            await p.client.close()

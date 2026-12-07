@@ -2,7 +2,9 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
+from app.agent.graph import build_graph
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
@@ -14,9 +16,13 @@ from app.routes import agent, ask, chat, conversations, health, kb, structured
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = get_settings()
     init_db()  # 启动建表（只建不存在的表；W19 换 Alembic）
-    app.state.gateway = LLMGateway(get_settings())  # 进程级单例，复用 HTTP 连接池
-    yield
+    app.state.gateway = LLMGateway(settings)  # 进程级单例，复用 HTTP 连接池
+    # Day41：SQLite checkpointer，供 agent_graph 断点续跑（thread_id = run_id）
+    async with AsyncSqliteSaver.from_conn_string(settings.checkpoint_db) as saver:
+        app.state.agent_graph = build_graph(checkpointer=saver)
+        yield
     await app.state.gateway.aclose()
 
 

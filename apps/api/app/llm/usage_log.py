@@ -6,7 +6,12 @@ from app.llm.schemas import ChatResult
 
 
 def log_call(
-    result: ChatResult, *, stream: bool, ok: bool = True, error: str | None = None
+    result: ChatResult,
+    *,
+    stream: bool,
+    ok: bool = True,
+    error: str | None = None,
+    provider: str | None = None,
 ) -> None:
     s = get_settings()
     path = s.llm_log_path
@@ -15,6 +20,7 @@ def log_call(
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "request_id": result.request_id,
         "model": result.model,
+        "provider": provider or result.provider,
         "stream": stream,
         "ok": ok,
         "error": error,
