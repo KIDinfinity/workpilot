@@ -10,13 +10,14 @@ AgentStep）。`GET /v1/agent/runs/{id}` 按 run_id 回放 run + steps。
 import logging
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel import col, select
 
-from app.agent import loop_v0
+from app.agent import loop_v0, runner
 from app.agent.schemas import AgentEvent
+from app.core.config import settings
 from app.db.models import AgentRun, AgentStep, utcnow
 from app.db.session import get_session_ctx
 
@@ -33,16 +34,23 @@ def sse(e: AgentEvent) -> str:
 
 
 @router.post("/run")
-async def run_agent(body: RunIn):
+async def run_agent(body: RunIn, request: Request):
     run_id = uuid.uuid4().hex
     with get_session_ctx() as db:
-        db.add(AgentRun(id=run_id, task=body.task))
+        db.add(AgentRun(id=run_id, task=body.task, agent_version=settings.agent_version))
         db.commit()
 
     async def gen():
         last_seq = 0
+        events = (
+            runner.run_v1_events(
+                body.task, run_id=run_id, graph=request.app.state.agent_graph
+            )
+            if settings.agent_version == "v1"
+            else loop_v0.run_events(body.task, run_id=run_id)
+        )
         try:
-            async for e in loop_v0.run_events(body.task, run_id=run_id):
+            async for e in events:
                 last_seq = e.seq
                 with get_session_ctx() as db:
                     db.add(

@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # ===== LangGraph checkpointer（Day41：断点续跑）=====
     checkpoint_db: str = "data/checkpoints.sqlite"  # CHECKPOINT_DB（相对 apps/api 运行目录）
 
+    # ===== Agent 运行时版本（Day42：v0 手写 / v1 LangGraph 切换，默认 v1）=====
+    agent_version: Literal["v0", "v1"] = "v1"  # AGENT_VERSION；一键回退 v0
+
     # 版本化 prompt 目录（仓库根/prompts/*.vN.md）
     prompts_dir: Path = ROOT_DIR / "prompts"
 
