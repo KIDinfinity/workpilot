@@ -60,8 +60,8 @@ def obs_digest(s: AgentState, limit: int = 600, table: list[ReportSource] | None
 
 
 async def plan_step(s: AgentState) -> tuple[Plan, dict]:
-    sys = load_prompt("planner.v1").render(tools=tool_catalog())
-    user = f"任务：{s.task}\n已有观察：\n{obs_digest(s)}"
+    sys = load_prompt("planner.v1.2").render(tools=tool_catalog())
+    user = f"对话历史：\n{s.history}\n任务：{s.task}\n已有观察：\n{obs_digest(s)}"
     plan, usage = await generate_structured_with_usage(
         Plan,
         [{"role": "system", "content": sys}, {"role": "user", "content": user}],
@@ -109,7 +109,7 @@ async def synthesize(s: AgentState) -> tuple[ResearchReport, str, dict]:
     src_txt = (
         "\n".join(f"{t.id}: ({t.kind}) {t.title} {t.ref}" for t in table) or "（无来源）"
     )
-    user = f"任务：{s.task}\n来源表：\n{src_txt}\n观察：\n{obs_digest(s, 1200, table=table)}"
+    user = f"对话历史：\n{s.history}\n任务：{s.task}\n来源表：\n{src_txt}\n观察：\n{obs_digest(s, 1200, table=table)}"
     draft, usage = await generate_structured_with_usage(
         ResearchReportDraft,
         [{"role": "system", "content": load_prompt("synthesizer.v1").body},

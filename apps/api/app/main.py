@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     init_db()  # 启动建表（只建不存在的表；W19 换 Alembic）
     app.state.gateway = LLMGateway(settings)  # 进程级单例，复用 HTTP 连接池
-    # Day41：SQLite checkpointer，供 agent_graph 断点续跑（thread_id = run_id）
+    # Day41：SQLite checkpointer，供 agent_graph 断点续跑；Day43：thread_id = conversation_id
     async with AsyncSqliteSaver.from_conn_string(settings.checkpoint_db) as saver:
         app.state.agent_graph = build_graph(checkpointer=saver)
         yield

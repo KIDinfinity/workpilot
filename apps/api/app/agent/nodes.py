@@ -5,6 +5,8 @@
 分离，图结构保持干净。
 """
 
+from langchain_core.messages import AIMessage
+
 from app.agent import steps
 from app.agent.schemas import Observation, ToolCallReq
 from app.agent.state import ResearchState, add_usage, to_agent_state
@@ -104,4 +106,8 @@ async def decide_node(st: ResearchState) -> dict:
 
 async def synthesize_node(st: ResearchState) -> dict:
     r, md, u = await steps.synthesize(to_agent_state(st))
-    return {"report": {"report": r.model_dump(mode="json"), "markdown": md}, **add_usage(st, u)}
+    return {
+        "report": {"report": r.model_dump(mode="json"), "markdown": md},
+        "messages": [AIMessage(content=md)],  # 报告作为最终回答追加进会话历史
+        **add_usage(st, u),
+    }

@@ -1,14 +1,15 @@
-"""LangGraph 状态图组装（W11 Day40 / Day41 韧性加固）。
+"""LangGraph 状态图组装（W11 Day40 / Day41 韧性加固 / Day43 会话记忆）。
 
-plan → act → tools → decide → synthesize，3 条条件边（continue→act / replan→plan /
-finish→synthesize），synthesize → END。Day41：plan/act/decide/synthesize 加节点级
-RetryPolicy（工具不重试，错误已在 execute() 转 ok=False），checkpointer 用于断点续跑。
+summarize → plan → act → tools → decide → synthesize，3 条条件边（continue→act /
+replan→plan / finish→synthesize），synthesize → END。Day41：plan/act/decide/synthesize 加
+节点级 RetryPolicy（工具不重试，错误已在 execute() 转 ok=False），checkpointer 用于断点
+续跑。Day43：START 先过 summarize 节点，历史过长时滚动压缩，再进入 plan。
 """
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy
 
-from app.agent import nodes
+from app.agent import context, nodes
 from app.agent.state import ResearchState
 from app.llm.gateway import LLMUnavailable
 
@@ -29,12 +30,14 @@ def route_after_decide(st: ResearchState) -> str:
 
 def build_graph(checkpointer=None, interrupt_before: list[str] | None = None):
     g = StateGraph(ResearchState)
+    g.add_node("summarize", context.summarize_node, retry_policy=LLM_RETRY)
     g.add_node("plan", nodes.plan_node, retry_policy=LLM_RETRY)
     g.add_node("act", nodes.act_node, retry_policy=LLM_RETRY)
     g.add_node("tools", nodes.tools_node)  # 工具不重试：错误已在 execute() 中转为 ok=False
     g.add_node("decide", nodes.decide_node, retry_policy=LLM_RETRY)
     g.add_node("synthesize", nodes.synthesize_node, retry_policy=LLM_RETRY)
-    g.add_edge(START, "plan")
+    g.add_edge(START, "summarize")
+    g.add_edge("summarize", "plan")
     g.add_edge("plan", "act")
     g.add_edge("act", "tools")
     g.add_edge("tools", "decide")

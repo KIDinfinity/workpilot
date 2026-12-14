@@ -10,18 +10,20 @@ config:
 ---
 graph TD;
 	__start__([<p>__start__</p>]):::first
+	summarize(summarize)
 	plan(plan)
 	act(act)
 	tools(tools)
 	decide(decide)
 	synthesize(synthesize)
 	__end__([<p>__end__</p>]):::last
-	__start__ --> plan;
+	__start__ --> summarize;
 	act --> tools;
 	decide -. &nbsp;continue&nbsp; .-> act;
 	decide -. &nbsp;replan&nbsp; .-> plan;
 	decide -. &nbsp;finish&nbsp; .-> synthesize;
 	plan --> act;
+	summarize --> plan;
 	tools --> decide;
 	synthesize --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
