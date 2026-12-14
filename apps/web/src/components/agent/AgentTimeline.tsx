@@ -31,6 +31,13 @@ export type TimelineEntry =
       reason: string;
       usage?: AgentUsage | null;
     }
+  | {
+      kind: "approval";
+      seq: number;
+      tool: string;
+      goal: string;
+      args?: string;
+    }
   | { kind: "error"; seq: number; message: string };
 
 export function toEntries(events: AgentEvent[]): TimelineEntry[] {
@@ -75,6 +82,15 @@ export function toEntries(events: AgentEvent[]): TimelineEntry[] {
           action: e.data.action,
           reason: e.data.reason,
           usage: e.usage,
+        });
+        break;
+      case "approval_required":
+        out.push({
+          kind: "approval",
+          seq: e.seq,
+          tool: e.data.tool,
+          goal: e.data.goal ?? "",
+          args: typeof e.data.args === "string" ? e.data.args : JSON.stringify(e.data.args),
         });
         break;
       case "error":

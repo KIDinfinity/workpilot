@@ -60,7 +60,7 @@ async def tools_node(st: ResearchState) -> dict:
                 error="duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具",
             )
         else:
-            r = await execute(pc["tool"], pc["args_json"])
+            r = await execute(pc["tool"], pc["args_json"], approved=pc.get("approved", False))
             obs = Observation(
                 step_id=pc["step_id"],
                 tool=pc["tool"],

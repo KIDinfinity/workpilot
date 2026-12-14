@@ -111,7 +111,7 @@ def to_openai_tools(
     ]
 
 
-async def execute(name: str, raw_args: str | None) -> ToolResult:
+async def execute(name: str, raw_args: str | None, *, approved: bool = False) -> ToolResult:
     start = time.perf_counter()
 
     def done(**kw: Any) -> ToolResult:
@@ -120,6 +120,9 @@ async def execute(name: str, raw_args: str | None) -> ToolResult:
     tool = _REGISTRY.get(name)
     if tool is None:
         return done(ok=False, error=f"unknown_tool: {name}")
+    # 纵深防御第二道闸：即使图结构写错 / 新增调用路径，写工具未审批仍被拦截
+    if tool.permission != "read" and not approved:
+        return done(ok=False, error="approval_required")
     try:
         args = tool.args_model.model_validate_json(raw_args or "{}")
     except ValidationError as e:

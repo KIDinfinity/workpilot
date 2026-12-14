@@ -68,6 +68,11 @@ async def gitea_repo_read(args: RepoReadArgs) -> ToolOutput:
     )
 
 
+class IssueCreateArgs(BaseModel):
+    title: str = Field(..., min_length=4, max_length=120)
+    body: str = Field("", max_length=4000, description="Markdown 正文：背景、任务、验收标准")
+
+
 class IssueReadArgs(BaseModel):
     repo: str = Field(..., pattern=REPO_PATTERN)
     query: str | None = Field(None, max_length=100, description="关键词，可空")
@@ -101,4 +106,33 @@ async def gitea_issue_read(args: IssueReadArgs) -> ToolOutput:
     return ToolOutput(
         text=wrap_untrusted(f"gitea:{args.repo}/issues", clip(body)),
         sources=[SourceRef(kind="gitea", ref=i["html_url"], title=i["title"]) for i in items],
+    )
+
+
+@register(
+    name="gitea_issue_create",
+    args_model=IssueCreateArgs,
+    permission="write",
+    timeout_s=15,
+    description="在团队沙盒仓库创建一个 Issue（写操作，执行前需要人工审批）。"
+    "只在用户明确要求创建任务/Issue 时使用。",
+)
+async def gitea_issue_create(args: IssueCreateArgs) -> ToolOutput:
+    # 仓库固定为配置里的沙盒仓库，不接受模型传入 repo，模型无法把写操作指向别处
+    owner, repo = settings.gitea_sandbox_repo.split("/")
+    token = settings.gitea_write_token.get_secret_value()
+    async with httpx.AsyncClient(
+        base_url=settings.gitea_base_url,
+        timeout=10,
+        headers={"Authorization": f"token {token}"},
+    ) as c:
+        r = await c.post(
+            f"/api/v1/repos/{owner}/{repo}/issues",
+            json={"title": args.title, "body": args.body},
+        )
+        r.raise_for_status()
+        data = r.json()
+    return ToolOutput(
+        text=f"已创建 #{data['number']} {data['html_url']}",
+        sources=[SourceRef(kind="gitea", ref=data["html_url"], title=args.title)],
     )

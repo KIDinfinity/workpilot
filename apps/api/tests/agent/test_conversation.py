@@ -59,7 +59,7 @@ def _make_fakes(history_log, plan_steps):
     return plan_step, choose_action, decide_step, synthesize
 
 
-async def _fake_execute(name, args):
+async def _fake_execute(name, args, approved=False):
     return ToolResult(ok=True, content="ok")
 
 

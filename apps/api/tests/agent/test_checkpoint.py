@@ -41,7 +41,7 @@ async def _synthesize(s):
     return r, "# t\n", USAGE
 
 
-async def _fake_execute(name, args):
+async def _fake_execute(name, args, approved=False):
     return ToolResult(ok=True, content="ok")
 
 

@@ -93,6 +93,10 @@ class Settings(BaseSettings):
     gitea_read_repos: list[str] = []  # GITEA_READ_REPOS（JSON 数组白名单，最小权限）
     tavily_api_key: SecretStr | None = None  # TAVILY_API_KEY（无则 web_search 走 ddgs 兜底）
 
+    # ===== 写工具：Gitea Issue 创建（Day45，需人工审批）=====
+    gitea_write_token: SecretStr | None = None  # GITEA_WRITE_TOKEN（独立 bot，issue: RW + repo: Read）
+    gitea_sandbox_repo: str = ""  # GITEA_SANDBOX_REPO（owner/repo，写工具的目标仓库）
+
     @model_validator(mode="after")
     def _validate_runtime(self) -> "Settings":
         """fail fast：缺密钥 / prod 用本机 Ollama 时，进程启动即失败而非等首个请求报错。

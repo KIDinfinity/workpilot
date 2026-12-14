@@ -10,12 +10,15 @@ running / waiting_approval 的运行返回 409；响应头 `X-Conversation-Id` �
 在服务端把 run 置为 failed；详细异常只进日志 / 数据库，不向客户端泄露内部信息。
 """
 
+import json
 import logging
 import uuid
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlmodel import col, select
 
 from app.agent import loop_v0, runner
@@ -31,6 +34,11 @@ log = logging.getLogger(__name__)
 class RunIn(BaseModel):
     task: str = Field(..., min_length=4, max_length=2000)
     conversation_id: str | None = Field(None, max_length=64)
+
+
+class ApproveIn(BaseModel):
+    decision: Literal["approve", "reject", "edit"]
+    edited_args: dict[str, Any] | None = None
 
 
 def sse(e: AgentEvent) -> str:
@@ -53,6 +61,11 @@ async def gen(run_id: str, events):
                     run = db.get(AgentRun, run_id)
                     if run is not None:
                         run.report_md = e.data["markdown"]
+                if e.type == "approval_required":  # Day45：写工具等待人工审批
+                    run = db.get(AgentRun, run_id)
+                    if run is not None:
+                        run.status = "waiting_approval"
+                        run.pending_action = json.dumps(e.data, ensure_ascii=False)
                 if e.type == "done":
                     run = db.get(AgentRun, run_id)
                     if run is not None:
@@ -149,3 +162,38 @@ def get_run(run_id: str):
             select(AgentStep).where(AgentStep.run_id == run_id).order_by(col(AgentStep.seq))
         ).all()
         return {"run": run, "steps": steps}
+
+
+@router.post("/runs/{run_id}/approve")
+async def approve_run(run_id: str, body: ApproveIn, request: Request):
+    """人工审批（Day45）：校验状态 → 落审计 → `Command(resume=...)` 续跑并继续推 SSE。"""
+    if body.decision == "edit" and not body.edited_args:
+        raise HTTPException(422, "edit 需要 edited_args")
+    with get_session_ctx() as db:
+        run = db.get(AgentRun, run_id)
+        if run is None:
+            raise HTTPException(404, "run not found")
+        if run.status != "waiting_approval":  # 防重复审批 / 越序调用
+            raise HTTPException(409, f"run status is {run.status}")
+        last_seq = db.exec(
+            select(func.max(AgentStep.seq)).where(AgentStep.run_id == run_id)
+        ).one() or 0
+        db.add(
+            AgentStep(  # 审计：谁在何时做了什么决定
+                run_id=run_id, seq=last_seq + 1, type="approval", payload=body.model_dump_json()
+            )
+        )
+        run.status, run.pending_action = "running", None
+        db.commit()
+    events = runner.resume_v1_events(
+        run_id=run_id,
+        thread_id=run.conversation_id or run_id,
+        resume=body.model_dump(),
+        graph=request.app.state.agent_graph,
+        start_seq=last_seq + 2,
+    )
+    return StreamingResponse(
+        gen(run_id, events),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache"},
+    )

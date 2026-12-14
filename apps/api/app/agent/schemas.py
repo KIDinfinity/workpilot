@@ -50,7 +50,15 @@ class Observation(BaseModel):
 
 
 EventType = Literal[
-    "plan", "step_start", "tool_call", "tool_result", "decision", "report", "done", "error"
+    "plan",
+    "step_start",
+    "tool_call",
+    "tool_result",
+    "decision",
+    "report",
+    "approval_required",
+    "done",
+    "error",
 ]
 
 

@@ -7,6 +7,7 @@ export type AgentEventType =
   | "tool_result"
   | "decision"
   | "report"
+  | "approval_required"
   | "done"
   | "error";
 

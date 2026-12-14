@@ -5,6 +5,7 @@ const BADGE: Record<TimelineEntry["kind"], string> = {
   plan: "PLAN",
   step: "TOOL",
   decision: "DECIDE",
+  approval: "HITL",
   error: "ERR",
 };
 
@@ -20,6 +21,7 @@ function Meta({ usage, latencyMs }: { usage?: AgentUsage | null; latencyMs?: num
 // 状态色：进行中（灰）/ ok（绿）/ 失败（红）；replan 决策用黄。
 function statusColor(e: TimelineEntry): string {
   if (e.kind === "decision" && e.action === "replan") return "text-amber-600";
+  if (e.kind === "approval") return "text-amber-600";
   if (e.kind === "step") {
     if (e.ok === undefined) return "text-gray-500";
     return e.ok ? "text-green-600" : "text-red-600";
@@ -43,7 +45,7 @@ export function TimelineItem({
           className={`mt-0.5 w-14 shrink-0 rounded px-1.5 py-0.5 text-center text-[10px] font-semibold tracking-wide ${
             entry.kind === "error"
               ? "bg-red-100 text-red-700"
-              : entry.kind === "decision"
+              : entry.kind === "decision" || entry.kind === "approval"
                 ? "bg-amber-100 text-amber-700"
                 : entry.kind === "plan"
                   ? "bg-blue-100 text-blue-700"
@@ -120,6 +122,25 @@ export function TimelineItem({
               <Meta usage={entry.usage} />
             </div>
             <p className="mt-0.5 text-xs text-gray-600">{entry.reason}</p>
+          </div>
+        )}
+
+        {entry.kind === "approval" && (
+          <div>
+            <div className="text-sm font-medium">
+              等待审批 · {entry.tool}
+            </div>
+            <p className="mt-0.5 text-xs text-gray-600">{entry.goal}</p>
+            {entry.args && (
+              <details className="mt-1 text-xs">
+                <summary className="cursor-pointer text-gray-500 hover:text-gray-700">
+                  参数
+                </summary>
+                <pre className="mt-1 whitespace-pre-wrap break-all rounded bg-amber-50 p-2 text-xs text-gray-700">
+                  {entry.args}
+                </pre>
+              </details>
+            )}
           </div>
         )}
 

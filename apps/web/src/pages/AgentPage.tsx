@@ -2,19 +2,23 @@ import { useState, type FormEvent } from "react";
 import { useAgentRun } from "../hooks/useAgentRun";
 import { AgentTimeline } from "../components/agent/AgentTimeline";
 import { ReportView } from "../components/agent/ReportView";
+import { ApprovalCard } from "../components/agent/ApprovalCard";
 
 const STATUS_LABEL: Record<string, string> = {
   idle: "空闲",
   running: "运行中…",
+  waiting_approval: "等待审批",
   done: "完成",
   error: "出错",
 };
 
 export default function AgentPage() {
-  const { events, status, error, start, stop, totals } = useAgentRun();
+  const { events, status, error, pending, busy, start, stop, decide, totals } =
+    useAgentRun();
   const [task, setTask] = useState("");
 
   const running = status === "running";
+  const waitingApproval = status === "waiting_approval";
   const done = events.find((e) => e.type === "done");
   const report = [...events].reverse().find((e) => e.type === "report");
   const steps = (done?.data.steps as number | undefined) ?? 0;
@@ -40,7 +44,7 @@ export default function AgentPage() {
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              disabled={running}
+              disabled={running || waitingApproval}
               className="rounded bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {running ? "运行中" : "运行"}
@@ -67,6 +71,17 @@ export default function AgentPage() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <AgentTimeline events={events} />
+        {pending && (
+          <div className="mt-2">
+            <ApprovalCard
+              tool={pending.tool}
+              goal={pending.goal}
+              args={pending.args}
+              busy={busy}
+              onDecide={decide}
+            />
+          </div>
+        )}
         {report && (
           <div className="mt-2 border-t border-gray-100 pt-3">
             <ReportView event={report} />

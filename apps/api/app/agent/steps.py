@@ -24,18 +24,21 @@ from app.core.config import settings
 from app.llm.gateway import LLMGateway
 from app.llm.prompts import load_prompt
 from app.llm.structured import generate_structured_with_usage
-from app.tools.registry import to_openai_tools
+from app.tools.registry import get_tool, to_openai_tools
 
 # phase_01 做法：LLMGateway(settings) 进程级单例，复用 HTTP 连接池（见 tool_loop.py）。
 gateway = LLMGateway(settings)
 
 
 def tool_catalog() -> str:
-    """把注册表里的只读工具拼成 planner 提示词里的可用工具清单。"""
-    return "\n".join(
-        f"- {t['function']['name']}: {t['function']['description']}"
-        for t in to_openai_tools()
-    )
+    """把注册表里的工具拼成 planner 提示词里的可用工具清单（写工具标注需审批）。"""
+    lines = []
+    for t in to_openai_tools(allow=("read", "write")):
+        name = t["function"]["name"]
+        tool = get_tool(name)
+        note = "（需人工审批）" if tool and tool.permission != "read" else ""
+        lines.append(f"- {name}: {t['function']['description']}{note}")
+    return "\n".join(lines)
 
 
 def obs_digest(s: AgentState, limit: int = 600, table: list[ReportSource] | None = None) -> str:
@@ -98,7 +101,7 @@ async def choose_action(s: AgentState, step: PlanStep) -> tuple[ToolCallReq | No
             f"\n已有观察：\n{obs_digest(s, 300)}",
         },
     ]
-    res = await gateway.chat_with_tools(msgs, tools=to_openai_tools())
+    res = await gateway.chat_with_tools(msgs, tools=to_openai_tools(allow=("read", "write")))
     usage = {"tokens": res.total_tokens, "cost_cny": res.cost_cny or 0.0}
     if not res.message.tool_calls:
         return None, res.message.content or "", usage
