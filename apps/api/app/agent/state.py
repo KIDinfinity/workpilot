@@ -43,6 +43,8 @@ class ResearchState(TypedDict, total=False):
     last_usage: dict | None  # 供事件适配器读取本节点的 usage
     stop_reason: str | None
     errors: Annotated[list[str], resettable_add]
+    memories: list[str]  # W12 Day44：recall 检索到的长期记忆（注入 plan / synthesize）
+    memory_writes: list[dict]  # W12 Day44：remember 写入结果 [{"id", "action"}]
 
 
 def new_turn_input(task: str) -> dict:
@@ -64,6 +66,8 @@ def new_turn_input(task: str) -> dict:
         "cost_cny": 0.0,
         "last_usage": None,
         "stop_reason": None,
+        "memories": [],
+        "memory_writes": [],
     }
 
 
@@ -84,6 +88,7 @@ def to_agent_state(st: ResearchState) -> AgentState:
         cost_cny=st.get("cost_cny", 0.0),
         seen_calls=st.get("seen_calls", {}),
         history=history_for_prompt(st),
+        memories=st.get("memories", []),
     )
 
 

@@ -76,6 +76,7 @@ class AgentState(BaseModel):
     final: str | None = None
     stop_reason: str | None = None
     history: str = ""  # W12 Day43：注入 planner / synthesizer 提示词的对话历史
+    memories: list[str] = Field(default_factory=list)  # W12 Day44：recall 检索到的长期记忆（注入提示词）
 
 
 # ===== 研究报告（Day38）：来源由系统登记，模型只引用编号 =====

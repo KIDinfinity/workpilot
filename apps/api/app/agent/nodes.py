@@ -5,12 +5,21 @@
 分离，图结构保持干净。
 """
 
-from langchain_core.messages import AIMessage
+import logging
 
-from app.agent import steps
+from langchain_core.messages import AIMessage
+from langchain_core.runnables import RunnableConfig
+
+from app.agent import memory, steps
+from app.agent.memory import MemoryExtraction, WRITE_THRESHOLD
 from app.agent.schemas import Observation, ToolCallReq
 from app.agent.state import ResearchState, add_usage, to_agent_state
+from app.llm.prompts import load_prompt
+from app.llm.structured import generate_structured_with_usage
+from app.security.redact import redact
 from app.tools.registry import execute
+
+log = logging.getLogger(__name__)
 
 MAX_STEPS, TOKEN_BUDGET, MAX_REPLANS = 8, 30_000, 2
 
@@ -111,3 +120,52 @@ async def synthesize_node(st: ResearchState) -> dict:
         "messages": [AIMessage(content=md)],  # 报告作为最终回答追加进会话历史
         **add_usage(st, u),
     }
+
+
+async def recall_node(st: ResearchState) -> dict:
+    """plan 前检索长期记忆：top3 相似记忆 + 最多 2 条常驻偏好，注入后续提示词。
+
+    记忆是增强功能，store 未初始化（如纯单测环境）时静默降级为空，不影响主流程。
+    """
+    try:
+        store = memory.get_store()
+    except RuntimeError:
+        return {"memories": []}
+    sims = await store.search(st["task"], k=3)
+    prefs = await store.preferences(k=2)
+    seen, merged = set(), []
+    for m in prefs + sims:
+        if m["id"] not in seen:
+            seen.add(m["id"])
+            merged.append(f"[{m['type']}] {m['text']}")
+    return {"memories": merged[:5]}
+
+
+async def remember_node(st: ResearchState, config: RunnableConfig) -> dict:
+    """运行结束后从「用户消息」抽取值得记住的内容并写入，失败不影响报告。
+
+    只从用户任务文本抽取（不看 observations / 报告），避免从不可信来源「记忆投毒」；
+    抽取 + 写入包在 try/except 里，记忆是增强功能，不能影响主流程。
+    """
+    try:
+        store = memory.get_store()
+    except RuntimeError:
+        return {}
+    try:
+        user_text = redact(st["task"])
+        ext, _ = await generate_structured_with_usage(
+            MemoryExtraction,
+            [
+                {"role": "system", "content": load_prompt("memory_extractor.v1").body},
+                {"role": "user", "content": f"用户本轮消息：\n{user_text}"},
+            ],
+            gw=steps.gateway,
+        )
+        run_id = config["configurable"].get("run_id", "")
+        writes = [
+            await store.upsert(c, run_id) for c in ext.memories if c.importance >= WRITE_THRESHOLD
+        ]
+        return {"memory_writes": [{"id": i, "action": a} for i, a in writes]}
+    except Exception:
+        log.exception("remember node failed")
+        return {}

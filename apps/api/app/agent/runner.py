@@ -27,8 +27,8 @@ async def run_v1_events(
     graph = graph or build_graph()
     thread_id = thread_id or run_id  # W12 Day43：thread_id 绑定 conversation，同一会话共享 checkpoint
     seq = itertools.count(1)
-    totals = {"step_count": 0, "tokens_used": 0, "cost_cny": 0.0, "stop_reason": None}
-    config = {"recursion_limit": 60, "configurable": {"thread_id": thread_id}}
+    totals = {"step_count": 0, "tokens_used": 0, "cost_cny": 0.0, "stop_reason": None, "memory_writes": []}
+    config = {"recursion_limit": 60, "configurable": {"thread_id": thread_id, "run_id": run_id}}
     if input_state is _SENTINEL:
         input_state = new_turn_input(task)
     # input_state=None 表示「从 checkpoint 续跑」（resume）
@@ -49,5 +49,6 @@ async def run_v1_events(
             "steps": totals["step_count"],
             "tokens": totals["tokens_used"],
             "cost_cny": round(totals["cost_cny"], 4),
+            "memory_writes": totals["memory_writes"],
         },
     )

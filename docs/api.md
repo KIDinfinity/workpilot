@@ -35,12 +35,29 @@ data: {"type":"plan","run_id":"...","seq":1,"data":{...},"usage":{...},"ts":"...
 | `tool_result` | `step_id`、`ok`、`content`、`sources` |
 | `decision` | `action`、`reason` |
 | `report` | `report`（结构化报告）、`markdown`（渲染后的正文） |
-| `done` | `stop_reason`、`steps`、`tokens`、`cost_cny` |
+| `done` | `stop_reason`、`steps`、`tokens`、`cost_cny`、`memory_writes` |
 | `error` | `message`、`retriable` |
 
 ### 回放
 
 ```bash
 curl http://127.0.0.1:8000/v1/agent/runs/<run_id>
+```
+
+## 长期记忆（Memory）— Day44
+
+`GET /v1/memories`：列出当前 workspace（本周固定 `default`）的全部长期记忆。
+
+```bash
+curl -s http://127.0.0.1:8000/v1/memories | python -m json.tool
+# [{"id":"<uuid>","text":"报告先给结论","type":"preference","importance":0.9,"source_run":"...","created_at":"..."}]
+```
+
+`DELETE /v1/memories/{memory_id}`：删除单条记忆（`memory_id` 必须是 UUID，否则 422），
+成功后返回 204。
+
+```bash
+curl -s -X DELETE -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/v1/memories/<uuid>
+# 204
 ```
 

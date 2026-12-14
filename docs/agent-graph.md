@@ -11,11 +11,13 @@ config:
 graph TD;
 	__start__([<p>__start__</p>]):::first
 	summarize(summarize)
+	recall(recall)
 	plan(plan)
 	act(act)
 	tools(tools)
 	decide(decide)
 	synthesize(synthesize)
+	remember(remember)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> summarize;
 	act --> tools;
@@ -23,9 +25,11 @@ graph TD;
 	decide -. &nbsp;replan&nbsp; .-> plan;
 	decide -. &nbsp;finish&nbsp; .-> synthesize;
 	plan --> act;
-	summarize --> plan;
+	recall --> plan;
+	summarize --> recall;
+	synthesize --> remember;
 	tools --> decide;
-	synthesize --> __end__;
+	remember --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc
