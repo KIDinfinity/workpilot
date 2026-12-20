@@ -15,7 +15,7 @@ from app.core.middleware import RequestIdMiddleware
 from app.db.session import init_db
 from app.llm.gateway import LLMGateway
 from app.rag.embedding import embedder
-from app.routes import agent, ask, chat, conversations, health, kb, memories, structured
+from app.routes import agent, ask, chat, conversations, health, kb, memories, structured, tools
 
 
 @asynccontextmanager
@@ -61,6 +61,7 @@ def create_app() -> FastAPI:
     app.include_router(conversations.router)
     app.include_router(agent.router)
     app.include_router(memories.router)
+    app.include_router(tools.router)
     return app
 
 
