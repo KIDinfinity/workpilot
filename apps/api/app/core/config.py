@@ -97,6 +97,9 @@ class Settings(BaseSettings):
     gitea_write_token: SecretStr | None = None  # GITEA_WRITE_TOKEN（独立 bot，issue: RW + repo: Read）
     gitea_sandbox_repo: str = ""  # GITEA_SANDBOX_REPO（owner/repo，写工具的目标仓库）
 
+    # ===== MCP Client（Day47：外部只读工具 ext.fs.*）=====
+    mcp_fs_root: str = ""  # MCP_FS_ROOT：公开语料目录绝对路径；留空 = 不启用外部 MCP 工具
+
     @model_validator(mode="after")
     def _validate_runtime(self) -> "Settings":
         """fail fast：缺密钥 / prod 用本机 Ollama 时，进程启动即失败而非等首个请求报错。

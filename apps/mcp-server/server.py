@@ -8,6 +8,7 @@
 
 安全边界：写工具一律不暴露；鉴权通过 WORKPILOT_API_TOKEN 透传（Day47 才会加 MCP 侧鉴权）。
 """
+import argparse
 import logging
 import os
 import sys
@@ -105,4 +106,19 @@ def research_brief(topic: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()  # 默认 stdio
+    parser = argparse.ArgumentParser(description="WorkPilot MCP Server")
+    parser.add_argument("--transport", choices=("stdio", "http"), default="stdio",
+                        help="stdio（本地子进程）或 http（streamable-http，带 Bearer 鉴权）")
+    args = parser.parse_args()
+
+    if args.transport == "http":
+        import uvicorn
+
+        from auth import BearerAuthMiddleware
+
+        app = BearerAuthMiddleware(mcp.streamable_http_app(), os.getenv("MCP_HTTP_TOKEN", ""))
+        uvicorn.run(app, host=os.getenv("MCP_HTTP_HOST", "127.0.0.1"),  # 默认只监听本机
+                    port=int(os.getenv("MCP_HTTP_PORT", "8100")))
+    else:
+        mcp.run()  # 默认 stdio
+

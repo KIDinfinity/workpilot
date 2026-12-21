@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "workpilot": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "${workspaceFolder}/apps/mcp-server",
+        "run",
+        "server.py"
+      ],
+      "env": { "WORKPILOT_API_URL": "http://127.0.0.1:8000" }
+    },
+    "workpilot-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:8100/mcp",
+      "headers": { "Authorization": "Bearer ${input:workpilot-mcp-token}" }
+    }
+  },
+  "inputs": [
+    { "type": "promptString", "id": "workpilot-mcp-token", "password": true }
+  ]
+}

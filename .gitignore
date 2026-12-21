@@ -3,6 +3,8 @@
 .idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/mcp.json
+!.vscode/mcp.json.example
 # 密钥与环境：.env 及其变体全部忽略，只提交 .env.example
 .env
 .env.*
