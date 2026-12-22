@@ -74,15 +74,21 @@ make up && make seed   # 打开 http://localhost:8080
 | 业务库 | SQLite（会话 / 反馈 / 文档，W19 换 Postgres） |
 | 反代 / 部署 | Caddy + Docker Compose |
 
+## MCP（IDE 集成）
+
+WorkPilot 通过 MCP 接入 VS Code / Cursor / Claude Desktop，在 IDE 内查询团队知识库并读取 Gitea 仓库文件；同时 Agent 可反向调用外部 MCP 只读工具（`ext.fs.*`）。配置与安全说明见 [docs/mcp.md](docs/mcp.md)。
+
 ## 设计决策
 
-5 篇 ADR，一篇一个决策，含当时约束与放弃方案：
+7 篇 ADR，一篇一个决策，含当时约束与放弃方案：
 
 - [0001 · LLM 供应商与网关](docs/adr/0001-llm-gateway.md)：DeepSeek 默认，自建 OpenAI 兼容网关（超时 / 重试 / 计量）
 - [0002 · 向量库选 Qdrant](docs/adr/0002-qdrant.md)：单容器、payload 过滤、hybrid、快照
 - [0003 · 分块与检索参数](docs/adr/0003-chunking-retrieval.md)：chunk 600 / overlap 100 / dense / top_k 5 / 阈值 0.52
 - [0004 · 手写 RAG](docs/adr/0004-handwritten-rag.md)：不用 LangChain，loaders → chunking → embedding → retrieve → answer 全手写
 - [0005 · Compose + Caddy 部署](docs/adr/0005-compose-caddy.md)：单机 Compose，Caddy 反代 + basic auth，IP + HTTP
+- [0006 · LangGraph 运行时](docs/adr/0006-why-langgraph.md)：Agent 采用 LangGraph StateGraph，手写 v0 作为对照
+- [0007 · MCP Server 作为 HTTP 适配层](docs/adr/0007-mcp-adapter.md)：独立 uv 项目只调 HTTP API，只暴露 read 工具
 
 ## 路线图
 

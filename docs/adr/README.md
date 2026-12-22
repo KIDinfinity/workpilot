@@ -9,3 +9,5 @@
 | [0003](0003-chunking-retrieval.md) | 分块与检索参数（600 / 100 / dense / top_k 5 / 0.52） | 已采纳 |
 | [0004](0004-handwritten-rag.md) | RAG v1 手写，不用 LangChain | 已采纳 |
 | [0005](0005-compose-caddy.md) | 单机 Compose + Caddy 反代（IP + HTTP，域名/TLS 后续） | 已采纳 |
+| [0006](0006-why-langgraph.md) | Agent 运行时采用 LangGraph（保留手写 v0 作对照） | 已采纳 |
+| [0007](0007-mcp-adapter.md) | MCP Server 作为 HTTP 适配层（不 import 后端代码） | 已采纳 |
