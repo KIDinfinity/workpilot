@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     llm_model: str = ""  # 留空 = 用预设模型；填了则覆盖（如火山方舟的 ep-xxxxxxxx）
     llm_timeout_s: float = 30.0
     llm_max_attempts: int = 3
+    llm_temperature: float = 0.2  # LLM_TEMPERATURE；未显式传 temperature 时的默认采样温度
 
     # ===== LLM 降级（Day41：主 provider 重试耗尽后切备用）=====
     llm_fallback_base_url: str | None = None  # LLM_FALLBACK_BASE_URL（如 DashScope / Ollama 兼容入口）
@@ -96,6 +97,11 @@ class Settings(BaseSettings):
     # ===== 写工具：Gitea Issue 创建（Day45，需人工审批）=====
     gitea_write_token: SecretStr | None = None  # GITEA_WRITE_TOKEN（独立 bot，issue: RW + repo: Read）
     gitea_sandbox_repo: str = ""  # GITEA_SANDBOX_REPO（owner/repo，写工具的目标仓库）
+
+    # ===== 写工具策略（Day46：审批 / 自动 / 白名单，eval 与生产复用同一闸门）=====
+    # deny=禁止写、ask=触发人工审批（默认）、auto=白名单内自动放行、mock=返回确定性假输出不落库（eval 用）
+    tools_write_mode: Literal["deny", "ask", "auto", "mock"] = "ask"  # TOOLS_WRITE_MODE
+    write_repo_allowlist: list[str] = []  # WRITE_REPO_ALLOWLIST（JSON 数组，写工具目标仓库白名单）
 
     # ===== MCP Client（Day47：外部只读工具 ext.fs.*）=====
     mcp_fs_root: str = ""  # MCP_FS_ROOT：公开语料目录绝对路径；留空 = 不启用外部 MCP 工具

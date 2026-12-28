@@ -18,11 +18,18 @@ from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait
 
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.core.logging import request_id_var
 from app.llm.pricing import calc_cost, estimate_tokens
 from app.llm.schemas import ChatResult, Usage
 from app.llm.usage_log import log_call
 
 log = logging.getLogger("workpilot.llm")
+
+
+def _rid() -> str:
+    """读 W7 的 request_id contextvar 关联一次运行的多次 LLM 调用；未设置时退化为独立 uuid。"""
+    rid = request_id_var.get()
+    return rid if rid not in ("", "-") else uuid.uuid4().hex[:12]
 
 # 顺序重要：子类在前（APITimeoutError ⊂ APIConnectionError；Auth/RateLimit ⊂ APIStatusError）
 _ERROR_MAP = [
@@ -88,6 +95,7 @@ class LLMGateway:
     ):
         self.max_attempts = settings.llm_max_attempts
         self.backoff_s = backoff_s  # 测试传 0，免等待
+        self.temperature = settings.llm_temperature  # 未显式传 temperature 时的默认采样温度
         self.providers = self._build_providers(settings, client, fallback_client)
         # 主 provider 的引用保留给 stream 与日志等单 provider 场景（向后兼容）
         primary = self.providers[0]
@@ -139,6 +147,7 @@ class LLMGateway:
         ):
             with attempt:
                 attempts = attempt.retry_state.attempt_number
+                kw.setdefault("temperature", self.temperature)  # 未显式传时用默认温度
                 resp = await p.client.chat.completions.create(
                     model=p.model, messages=messages, extra_body=p.extra_body, **kw
                 )
@@ -200,7 +209,7 @@ class LLMGateway:
             model=resp.model,
             usage=usage,
             latency_ms=ms,
-            request_id=uuid.uuid4().hex[:12],
+            request_id=_rid(),
             provider=provider,
         )
         result.cost = calc_cost(result.usage)
@@ -237,7 +246,7 @@ class LLMGateway:
             model=resp.model,
             usage=usage,
             latency_ms=ms,
-            request_id=uuid.uuid4().hex[:12],
+            request_id=_rid(),
             provider=provider,
         )
         result.cost = cost
@@ -257,8 +266,9 @@ class LLMGateway:
         return ToolChatResult(resp.choices[0].message, usage.total_tokens, cost)
 
     async def stream(self, messages: list[dict[str, str]], **extra: Any) -> AsyncIterator[dict]:
-        rid, t0, ttft = uuid.uuid4().hex[:12], time.perf_counter(), None
+        rid, t0, ttft = _rid(), time.perf_counter(), None
         # 流式不走自动重试：首 token 后无法回滚
+        extra.setdefault("temperature", self.temperature)
         resp = await self._client.chat.completions.create(
             model=self.model, messages=messages, stream=True,
             stream_options={"include_usage": True}, timeout=self.timeout, **extra)

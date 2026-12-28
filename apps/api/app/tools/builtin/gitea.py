@@ -118,8 +118,21 @@ async def gitea_issue_read(args: IssueReadArgs) -> ToolOutput:
     "只在用户明确要求创建任务/Issue 时使用。",
 )
 async def gitea_issue_create(args: IssueCreateArgs) -> ToolOutput:
+    # 写工具策略（TOOLS_WRITE_MODE）：
+    #   mock —— 返回确定性假输出、不发起 HTTP，供 eval 使用（不污染正式仓库）
+    #   deny —— 直接拒绝写操作
+    if settings.tools_write_mode == "mock":
+        return ToolOutput(
+            text=f"[mock] 未真实写入，已记录 Issue：{args.title}",
+            sources=[SourceRef(kind="gitea", ref="mock://issue", title=args.title)],
+        )
+    if settings.tools_write_mode == "deny":
+        raise PermissionError("WRITE_DISABLED: TOOLS_WRITE_MODE=deny")
     # 仓库固定为配置里的沙盒仓库，不接受模型传入 repo，模型无法把写操作指向别处
     owner, repo = settings.gitea_sandbox_repo.split("/")
+    # 白名单纵深防御：配置了 WRITE_REPO_ALLOWLIST 时，沙盒仓库必须显式在内
+    if settings.write_repo_allowlist and settings.gitea_sandbox_repo not in settings.write_repo_allowlist:
+        raise PermissionError(f"WRITE_REPO_NOT_ALLOWED: {settings.gitea_sandbox_repo}")
     token = settings.gitea_write_token.get_secret_value()
     async with httpx.AsyncClient(
         base_url=settings.gitea_base_url,
