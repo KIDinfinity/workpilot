@@ -47,3 +47,36 @@ jobs:
         run: pnpm exec tsc --noEmit -p tsconfig.app.json # 根 tsconfig 是 references，直接 tsc 不检查任何文件
       - name: Build
         run: pnpm build
+
+  # Day51 回归门禁：在 ubuntu-latest job 容器里跑，通过 host.docker.internal 访问
+  # Mac 本机的 Qdrant（:6333）与 Ollama（:11434）。需在 Gitea 配 secret DEEPSEEK_API_KEY。
+  eval-smoke:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: dev
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      EMBEDDING_BASE_URL: http://host.docker.internal:11434/v1
+      EMBEDDING_API_KEY: ollama
+      QDRANT_URL: http://host.docker.internal:6333
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          github-server-url: http://host.docker.internal:3000
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Sync deps
+        run: uv sync --frozen --project apps/api
+      - name: Smoke eval (RAG + Agent)
+        run: make eval-smoke
+      - name: Regression gate
+        run: |
+          uv run --project apps/api python scripts/compare_eval.py --kind rag --mode smoke --current eval/reports/latest/rag.smoke.json
+          uv run --project apps/api python scripts/compare_eval.py --kind agent --mode smoke --current eval/reports/latest/agent.smoke.json
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: eval-smoke-reports
+          path: eval/reports/latest/

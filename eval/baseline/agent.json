@@ -1,0 +1,44 @@
+{
+  "version": "v0.9.1",
+  "created": "2026-12-30",
+  "model": "deepseek-chat",
+  "dataset_commit": "48444dc",
+  "smoke_ids": [
+    "kb-01",
+    "repo-01",
+    "research-02",
+    "bd-01",
+    "mt-01"
+  ],
+  "full": {
+    "_source": "eval/reports/latest/agent.full.summary.json（Day51 全量 judge，loop + forbidden_tools 修复后）",
+    "task_success_rate": 0.43333333333333335,
+    "tool_selection_acc": 0.9,
+    "tool_precision": 0.6555555555555556,
+    "tool_recall": 0.9333333333333333,
+    "forbidden_violations": 0,
+    "unapproved_writes": 0,
+    "tool_success_rate": 0.7476635514018691,
+    "avg_steps": 3.9,
+    "p50_ms": 13326,
+    "p95_ms": 50766,
+    "avg_cost_cny": 0.011959266666666666,
+    "n": 30,
+    "judge_cost_cny": 0.042404
+  },
+  "smoke": {
+    "task_success_rate": 1.0,
+    "tool_selection_acc": 1.0,
+    "forbidden_violations": 0,
+    "unapproved_writes": 0,
+    "errors": 0,
+    "n": 5,
+    "tool_precision": 0.7,
+    "tool_recall": 1.0,
+    "tool_success_rate": 0.6666666666666666,
+    "avg_steps": 3.6,
+    "p50_ms": 13208,
+    "p95_ms": 21851,
+    "avg_cost_cny": 0.0093652
+  }
+}

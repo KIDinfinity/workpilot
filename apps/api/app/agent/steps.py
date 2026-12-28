@@ -77,7 +77,8 @@ def memories_txt(s: AgentState) -> str:
 
 
 async def plan_step(s: AgentState) -> tuple[Plan, dict]:
-    sys = load_prompt("planner.v1.2").render(tools=tool_catalog())
+    gitea_repos = ", ".join(settings.gitea_read_repos) or "（无）"
+    sys = load_prompt("planner.v1.3").render(tools=tool_catalog(), gitea_repos=gitea_repos)
     mem = memories_txt(s)
     user = f"对话历史：\n{s.history}\n{mem}\n任务：{s.task}\n已有观察：\n{obs_digest(s)}"
     plan, usage = await generate_structured_with_usage(

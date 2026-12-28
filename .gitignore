@@ -33,6 +33,8 @@ data/*
 apps/api/data/
 # 评测运行明细（报告在 eval/reports/ 提交）
 eval/runs/
+# 门禁临时产物（每次 eval-smoke / eval-full 覆盖，不入库）
+eval/reports/latest/
 # 运行时产物
 *.log
 *.sqlite

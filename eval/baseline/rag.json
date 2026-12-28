@@ -1,0 +1,51 @@
+{
+  "version": "v0.9.0",
+  "created": "2026-12-30",
+  "model": "bge-m3 (embedding) / deepseek-chat (answer)",
+  "dataset_commit": "48444dc",
+  "smoke_ids": [
+    "q001",
+    "q002",
+    "q005",
+    "q006",
+    "q007"
+  ],
+  "full": {
+    "_source": "eval/reports/20261028-rag-v0.3.json（最近一次全量 RAG）",
+    "hit@5": 0.921,
+    "mrr": 0.789,
+    "refusal_acc_out_of_kb": 1.0,
+    "hit@1": 0.737,
+    "hit@3": 0.789,
+    "false_refusal_in_kb": null,
+    "retrieve_p50_ms": 32,
+    "retrieve_p95_ms": 74,
+    "answer_p95_ms": 993,
+    "cost_total": 0.011378,
+    "top1_mean_in_kb": 0.7026,
+    "top1_mean_out_of_kb": 0.5358,
+    "cost_per_question": 0.000228,
+    "threshold_refusal_acc_out_of_kb": 0.167,
+    "threshold_false_refusal_in_kb": 0.0,
+    "threshold_scan_best": {
+      "threshold": 0.6,
+      "refusal_acc_out_of_kb": 1.0,
+      "false_refusal_in_kb": 0.026
+    }
+  },
+  "smoke": {
+    "hit@5": 1.0,
+    "hit@1": 0.8,
+    "hit@3": 0.8,
+    "mrr": 0.84,
+    "refusal_acc_out_of_kb": null,
+    "false_refusal_in_kb": null,
+    "retrieve_p50_ms": 33,
+    "retrieve_p95_ms": 169,
+    "answer_p95_ms": 0.0,
+    "cost_total": 0,
+    "top1_mean_in_kb": 0.7087,
+    "top1_mean_out_of_kb": null,
+    "cost_per_question": 0.0
+  }
+}

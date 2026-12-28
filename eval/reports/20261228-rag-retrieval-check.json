@@ -1,0 +1,714 @@
+{
+  "name": "rag-retrieval-check",
+  "date": "2026-12-28 22:49",
+  "config": {
+    "collection": "kb_default",
+    "chunk_size": 600,
+    "overlap": 100,
+    "top_k": 5,
+    "retrieval": "dense",
+    "score_threshold": 0.52,
+    "embed_model": "bge-m3",
+    "answer_prompt": "qa_answer.v2",
+    "git_sha": "48444dc",
+    "dataset": "/Users/infinity/lab/workpilot/eval/datasets/kb_qa.jsonl"
+  },
+  "metrics": {
+    "hit@1": 0.737,
+    "hit@3": 0.789,
+    "hit@5": 0.921,
+    "mrr": 0.789,
+    "refusal_acc_out_of_kb": 1.0,
+    "false_refusal_in_kb": null,
+    "retrieve_p50_ms": 32,
+    "retrieve_p95_ms": 74,
+    "answer_p95_ms": 993,
+    "cost_total": 0.011378,
+    "top1_mean_in_kb": 0.7026,
+    "top1_mean_out_of_kb": 0.5358,
+    "cost_per_question": 0.000228,
+    "threshold_refusal_acc_out_of_kb": 0.167,
+    "threshold_false_refusal_in_kb": 0.0,
+    "threshold_scan_best": {
+      "threshold": 0.6,
+      "refusal_acc_out_of_kb": 1.0,
+      "false_refusal_in_kb": 0.026
+    }
+  },
+  "rows": [
+    {
+      "id": "q001",
+      "type": "in_kb",
+      "retrieve_ms": 169,
+      "top1_score": 0.7921,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 可选参数 { #optional-parameters }",
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 多个路径和查询参数 { #multiple-path-and-query-parameters }",
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 查询参数类型转换 { #query-parameter-type-conversion }"
+      ]
+    },
+    {
+      "id": "q002",
+      "type": "in_kb",
+      "retrieve_ms": 64,
+      "top1_score": 0.7468,
+      "rank": 1,
+      "top3": [
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > HTML 环境变量替换 {#html-constant-replacement}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}"
+      ]
+    },
+    {
+      "id": "q003",
+      "type": "in_kb",
+      "retrieve_ms": 45,
+      "top1_score": 0.6098,
+      "rank": null,
+      "top3": [
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 4. W4 语料计划（目标 30–80 篇）",
+        "tmpk4yw1ova.md#WorkPilot 公开介绍",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 4. W4 语料计划（目标 30–80 篇） > 合规检查清单（Day15 执行时逐项打勾）"
+      ]
+    },
+    {
+      "id": "q004",
+      "type": "in_kb",
+      "retrieve_ms": 41,
+      "top1_score": 0.6132,
+      "rank": null,
+      "top3": [
+        "oss/react/your-first-component.md#组件：UI 构成要素 {/*components-ui-building-blocks*/}",
+        "oss/react/your-first-component.md#组件：UI 构成要素 {/*components-ui-building-blocks*/}",
+        "oss/react/your-first-component.md#使用组件 {/*using-a-component*/} > 嵌套和组织组件 {/*nesting-and-organizing-components*/} > 万物皆组件 {/*components-all-the-way-down*/}"
+      ]
+    },
+    {
+      "id": "q005",
+      "type": "in_kb",
+      "retrieve_ms": 54,
+      "top1_score": 0.6104,
+      "rank": 5,
+      "top3": [
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 5. 选型依据（可追溯）",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}"
+      ]
+    },
+    {
+      "id": "q006",
+      "type": "in_kb",
+      "retrieve_ms": 37,
+      "top1_score": 0.6532,
+      "rank": 1,
+      "top3": [
+        "notes/PROJECT_STANDARD.md#项目规范 > §5 版本号与 tag",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 5. 选型依据（可追溯）",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 3. 明确不做（v0.x–v1.0）"
+      ]
+    },
+    {
+      "id": "q007",
+      "type": "in_kb",
+      "retrieve_ms": 32,
+      "top1_score": 0.7408,
+      "rank": 1,
+      "top3": [
+        "team/release-runbook.md#发布流程 Runbook（团队样例） > 发布执行 > 灰度与回滚",
+        "oss/react/keeping-components-pure.md#哪些地方 **可能** 引发副作用 {/*where-you-can-cause-side-effects*/} > 修复损坏的故事集 {/*fix-a-broken-story-tray*/}",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）"
+      ]
+    },
+    {
+      "id": "q008",
+      "type": "in_kb",
+      "retrieve_ms": 37,
+      "top1_score": 0.6948,
+      "rank": 1,
+      "top3": [
+        "team/component-usage.md#组件库使用约定（团队样例） > 使用原则 > 风格统一",
+        "team/api-integration.md#接口联调约定（团队样例） > 分页与筛选 > 分页参数",
+        "oss/react/keeping-components-pure.md#哪些地方 **可能** 引发副作用 {/*where-you-can-cause-side-effects*/} > 修复损坏的资料 {/*fix-a-broken-profile*/}"
+      ]
+    },
+    {
+      "id": "q009",
+      "type": "in_kb",
+      "retrieve_ms": 31,
+      "top1_score": 0.7068,
+      "rank": 2,
+      "top3": [
+        "oss/fastapi/handling-errors.md#处理错误 { #handling-errors }",
+        "team/api-integration.md#接口联调约定（团队样例） > 响应约定 > 错误码",
+        "oss/vite/ssr.md#服务端渲染（SSR） {#server-side-rendering-ssr} > 设置开发服务器 {#setting-up-the-dev-server}"
+      ]
+    },
+    {
+      "id": "q010",
+      "type": "in_kb",
+      "retrieve_ms": 31,
+      "top1_score": 0.8151,
+      "rank": 1,
+      "top3": [
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/} > React 中为什么需要 key？ {/*why-does-react-need-keys*/}",
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/}",
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/} > React 中为什么需要 key？ {/*why-does-react-need-keys*/}"
+      ]
+    },
+    {
+      "id": "q011",
+      "type": "in_kb",
+      "retrieve_ms": 30,
+      "top1_score": 0.6751,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/response-status-code.md#响应状态码 { #response-status-code }",
+        "oss/fastapi/response-status-code.md#响应状态码 { #response-status-code } > 状态码名称快捷方式 { #shortcut-to-remember-the-names }",
+        "html/fastapi-first-steps.html#第一步¶ > 分步概括¶ > 步骤 5：返回内容¶"
+      ]
+    },
+    {
+      "id": "q012",
+      "type": "in_kb",
+      "retrieve_ms": 31,
+      "top1_score": 0.7287,
+      "rank": 1,
+      "top3": [
+        "oss/vite/assets.md#静态资源处理 {#static-asset-handling} > new URL(url, import.meta.url)",
+        "oss/vite/assets.md#静态资源处理 {#static-asset-handling} > 将资源引入为 URL {#importing-asset-as-url}",
+        "oss/vite/assets.md#静态资源处理 {#static-asset-handling} > new URL(url, import.meta.url)"
+      ]
+    },
+    {
+      "id": "q013",
+      "type": "out_of_kb",
+      "retrieve_ms": 34,
+      "top1_score": 0.5462,
+      "rank": null,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 构建 {#build} > `vite build` {#vite-build} > 选项 {#options-1}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 793,
+      "cost": 0.001079,
+      "citations": [],
+      "context": "[1] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S\n\n[2] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）\n- **主场景 = SP-A 深化「团队规范与组件用法问答（带引用 Grounded Q&A）」**（对应 P-02 Score 3.90，P-07 Score 3.85）。\n  - 依据 1：非 SP-A 候选中唯一过门槛且 `AI 适配度 ≥ 3` 的是 P-07（3.85），其缺口同样是「缺团队知识」→ 与 P-02 合并进同一知识库回答链路，**不新建场景包**。\n  - 依据 2：排名第 3 的 P-03（SP-C 3.35）AI 适配度仅 2 分，属于「不硬套 AI」样本 → 降级为 Backlog 的自动化检查项，本阶段不投入。\n- **基线**：SP-A（研发知识问答）本就是 P1 核心，今天深化的是它的**语料范围**（团队规范 + 组件用法）与**评测题来源**。\n- **量化的价值**：P-02 75 分钟/周 + P-07 40 分钟/周 = 115 分钟/周损失；按 60% 节省率 ≈ 节省 **69 分钟/周**（写进 definition 时取保守下限 **≥ 60 分钟/周**）。\n- **未打分的 7 条**：不删除、不打分，继续留在本文件；Day14 之后如需辅场景，从 P-01/P-04（合规高，D 会被打到 1–2）与 P-05/P-06/P-08 中选，**今天不做**。"
+    },
+    {
+      "id": "q014",
+      "type": "out_of_kb",
+      "retrieve_ms": 79,
+      "top1_score": 0.5362,
+      "rank": null,
+      "top3": [
+        "oss/vite/troubleshooting.md#排错指南 {#troubleshooting} > 开发服务器 {#dev-server} > 开发容器 / VS Code 端口转发 {#dev-containers-vs-code-port-forwarding}",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 430,
+      "cost": 0.001233,
+      "citations": [],
+      "context": "[1] 《排错指南 {#troubleshooting}》 排错指南 {#troubleshooting} > 开发服务器 {#dev-server} > 开发容器 / VS Code 端口转发 {#dev-containers-vs-code-port-forwarding}\n如果你正在使用开发容器或 VS Code 的端口转发功能，可能需要在配置中将 [`server.host`](/config/server-options.md#server-host) 选项设置为 `127.0.0.1` 才能使其正常工作。\n\n这是因为 [VS Code 的端口转发功能不支持 IPv6](https://github.com/microsoft/vscode-remote-release/issues/7029)。\n\n更多详情请参阅 [#16522](https://github.com/vitejs/vite/issues/16522)。\n\n[2] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）\n- **主场景 = SP-A 深化「团队规范与组件用法问答（带引用 Grounded Q&A）」**（对应 P-02 Score 3.90，P-07 Score 3.85）。\n  - 依据 1：非 SP-A 候选中唯一过门槛且 `AI 适配度 ≥ 3` 的是 P-07（3.85），其缺口同样是「缺团队知识」→ 与 P-02 合并进同一知识库回答链路，**不新建场景包**。\n  - 依据 2：排名第 3 的 P-03（SP-C 3.35）AI 适配度仅 2 分，属于「不硬套 AI」样本 → 降级为 Backlog 的自动化检查项，本阶段不投入。\n- **基线**：SP-A（研发知识问答）本就是 P1 核心，今天深化的是它的**语料范围**（团队规范 + 组件用法）与**评测题来源**。\n- **量化的价值**：P-02 75 分钟/周 + P-07 40 分钟/周 = 115 分钟/周损失；按 60% 节省率 ≈ 节省 **69 分钟/周**（写进 definition 时取保守下限 **≥ 60 分钟/周**）。\n- **未打分的 7 条**：不删除、不打分，继续留在本文件；Day14 之后如需辅场景，从 P-01/P-04（合规高，D 会被打到 1–2）与 P-05/P-06/P-08 中选，**今天不做**。\n\n[3] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S"
+    },
+    {
+      "id": "q015",
+      "type": "out_of_kb",
+      "retrieve_ms": 63,
+      "top1_score": 0.3929,
+      "rank": null,
+      "top3": [
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/}",
+        "oss/react/passing-props-to-a-component.md#Props 如何随时间变化 {/*how-props-change-over-time*/} > 在 `children` prop 中传递 JSX 代码 {/*passing-jsx-in-a-children-prop*/}",
+        "oss/react/passing-props-to-a-component.md#Props 如何随时间变化 {/*how-props-change-over-time*/} > 在 `children` prop 中传递 JSX 代码 {/*passing-jsx-in-a-children-prop*/}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 39,
+      "cost": 0.0,
+      "citations": [],
+      "context": ""
+    },
+    {
+      "id": "q016",
+      "type": "out_of_kb",
+      "retrieve_ms": 38,
+      "top1_score": 0.5512,
+      "rank": null,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 487,
+      "cost": 0.000285,
+      "citations": [],
+      "context": "[1] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S"
+    },
+    {
+      "id": "q017",
+      "type": "out_of_kb",
+      "retrieve_ms": 65,
+      "top1_score": 0.5479,
+      "rank": null,
+      "top3": [
+        "oss/react/managing-state.md#使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}",
+        "oss/react/managing-state.md#迁移状态逻辑至 Reducer 中 {/*extracting-state-logic-into-a-reducer*/}",
+        "oss/react/keeping-components-pure.md#哪些地方 **可能** 引发副作用 {/*where-you-can-cause-side-effects*/} > 修复损坏的故事集 {/*fix-a-broken-story-tray*/}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 524,
+      "cost": 0.001171,
+      "citations": [],
+      "context": "[1] 《状态管理》 使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}\nnextId++,\n          text: text,\n        });\n      }}>添加</button>\n    </>\n  );\n}\n\nlet nextId = 3;\n```\n\n```js src/TaskList.js\nimport { useState, useContext } from 'react';\nimport { useTasks, useTasksDispatch } from './TasksContext.js';\n\nexport default function TaskList() {\n  const tasks = useTasks();\n  return (\n    <ul>\n      {tasks.map(task => (\n        <li key={task.id}>\n          <Task task={task} />\n        </li>\n      ))}\n    </ul>\n  );\n}\n\n[2] 《状态管理》 迁移状态逻辑至 Reducer 中 {/*extracting-state-logic-into-a-reducer*/}\n    }}>添加</button>\n    </>\n  )\n}\n```\n\n```js src/TaskList.js hidden\nimport { useState } from 'react';\n\nexport default function TaskList({\n  tasks,\n  onChangeTask,\n  onDeleteTask\n  }) {\n  return (\n    <ul>\n      {tasks.map(task => (\n        <li key={task.id}>\n          <Task\n            task={task}\n            onChange={onChangeTask}\n            onDelete={onDeleteTask}\n          />\n        </li>\n      ))}\n    </ul>\n  );\n}\n\n[3] 《保持组件纯粹》 哪些地方 **可能** 引发副作用 {/*where-you-can-cause-side-effects*/} > 修复损坏的故事集 {/*fix-a-broken-story-tray*/}\netTime(new Date());\n    }, 1000);\n    return () => clearInterval(id);\n  }, []);\n  return time;\n}\n```\n\n```css\nul {\n  margin: 0;\n  list-style-type: none;\n}\n\nli {\n  border: 1px solid #aaa;\n  border-radius: 6px;\n  float: left;\n  margin: 5px;\n  margin-bottom: 20px;\n  padding: 5px;\n  width: 70px;\n  height: 100px;\n}\n```\n\n</Sandpack>\n\n或者，你可以在 push 之前创建一个 **新** 数组（通过复制现有数组）：\n\n<Sandpack>\n\n```js src/StoryTray.js active\nexport default function StoryTray({ stories }) {\n  // 复制数组！\n  const storiesToDisplay = stories.slice();\n\n[4] 《状态管理》 使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}\n    保存\n        </button>\n      </>\n    );\n  } else {\n    taskContent = (\n      <>\n        {task.text\n\n    保存\n        </button>\n      </>\n    );\n  } else {\n    taskContent = (\n      <>\n        {task.text}\n        <button onClick={() => setIsEditing(true)}>\n          编辑\n        </button>\n      </>\n    );\n  }\n  return (\n    <label>\n      <input\n        type=\"checkbox\"\n        checked={task.done}\n        onChange={e => {\n          dispatch({\n            type: 'changed',\n            task: {\n              ...task,\n              done: e.target.checked\n            }\n          });\n        }}\n      />\n      {taskContent}\n      <button onClick={() => {\n        dispatch({\n          type: 'deleted',\n      \n\n[5] 《状态管理》 使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}\n   {taskContent}\n      <button onClick={() => {\n        dispatch({\n          type: 'deleted',\n      \n\n   {taskContent}\n      <button onClick={() => {\n        dispatch({\n          type: 'deleted',\n          id: task.id\n        });\n      }}>\n        删除\n      </button>\n    </label>\n  );\n}\n```\n\n```css\nbutton { margin: 5px; }\nli { list-style-type: none; }\nul, li { margin: 0; padding: 0; }\n```\n\n</Sandpack>\n\n<LearnMore path=\"/learn/scaling-up-with-reducer-and-context\">\n\n阅读 **[使用 Reducer 和 Context 拓展你的应用](/learn/scaling-up-with-reducer-and-context)** 来学习如何在不断增长的应用程序中扩展状态管理。\n\n</LearnMore>"
+    },
+    {
+      "id": "q018",
+      "type": "confusing",
+      "retrieve_ms": 65,
+      "top1_score": 0.6884,
+      "rank": 1,
+      "top3": [
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 模式 {#modes}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 模式 {#modes} > NODE_ENV 和 模式 {#node-env-and-modes}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 模式 {#modes} > NODE_ENV 和 模式 {#node-env-and-modes}"
+      ]
+    },
+    {
+      "id": "q019",
+      "type": "confusing",
+      "retrieve_ms": 34,
+      "top1_score": 0.6036,
+      "rank": 3,
+      "top3": [
+        "oss/fastapi/first-steps.md#第一步 { #first-steps } > OpenAPI { #openapi } > OpenAPI 和 JSON Schema { #openapi-and-json-schema }",
+        "team/git-branching.md#Git 分支规范（团队样例） > 提交规范 > 提交粒度",
+        "team/git-branching.md#Git 分支规范（团队样例） > 提交规范 > 提交信息"
+      ]
+    },
+    {
+      "id": "q020",
+      "type": "confusing",
+      "retrieve_ms": 33,
+      "top1_score": 0.8481,
+      "rank": 4,
+      "top3": [
+        "oss/fastapi/body.md#请求体 { #request-body } > 请求体 + 路径 + 查询参数 { #request-body-path-query-parameters }",
+        "oss/fastapi/body.md#请求体 { #request-body } > 请求体 + 路径参数 { #request-body-path-parameters }",
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 多个路径和查询参数 { #multiple-path-and-query-parameters }"
+      ]
+    },
+    {
+      "id": "q021",
+      "type": "in_kb",
+      "retrieve_ms": 36,
+      "top1_score": 0.7877,
+      "rank": 1,
+      "top3": [
+        "oss/react/sharing-state-between-components.md#每个状态都对应唯一的数据源 {/*a-single-source-of-truth-for-each-state*/} > 同步输入状态 {/*synced-inputs*/}",
+        "oss/react/sharing-state-between-components.md#每个状态都对应唯一的数据源 {/*a-single-source-of-truth-for-each-state*/} > 同步输入状态 {/*synced-inputs*/}",
+        "oss/react/sharing-state-between-components.md#每个状态都对应唯一的数据源 {/*a-single-source-of-truth-for-each-state*/} > 同步输入状态 {/*synced-inputs*/}"
+      ]
+    },
+    {
+      "id": "q022",
+      "type": "in_kb",
+      "retrieve_ms": 30,
+      "top1_score": 0.627,
+      "rank": 1,
+      "top3": [
+        "team/git-branching.md#Git 分支规范（团队样例） > 分支命名 > 命名格式",
+        "team/git-branching.md#Git 分支规范（团队样例） > 分支命名 > 命名要求",
+        "notes/PROJECT_STANDARD.md#项目规范 > §3 分支与提交"
+      ]
+    },
+    {
+      "id": "q023",
+      "type": "in_kb",
+      "retrieve_ms": 32,
+      "top1_score": 0.6702,
+      "rank": 1,
+      "top3": [
+        "oss/react/importing-and-exporting-components.md#组件的导入与导出",
+        "oss/react/importing-and-exporting-components.md#导出和导入一个组件 {/*exporting-and-importing-a-component*/}",
+        "oss/react/importing-and-exporting-components.md#导出和导入一个组件 {/*exporting-and-importing-a-component*/}"
+      ]
+    },
+    {
+      "id": "q024",
+      "type": "in_kb",
+      "retrieve_ms": 26,
+      "top1_score": 0.7206,
+      "rank": 1,
+      "top3": [
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/}",
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/}",
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/}"
+      ]
+    },
+    {
+      "id": "q025",
+      "type": "in_kb",
+      "retrieve_ms": 25,
+      "top1_score": 0.6709,
+      "rank": null,
+      "top3": [
+        "oss/react/passing-props-to-a-component.md#向组件传递 props {/*passing-props-to-a-component*/} > 步骤 2: 在子组件中读取 props {/*step-2-read-props-inside-the-child-component*/}",
+        "oss/react/keeping-components-pure.md#副作用：（不符合）预期的后果 {/*side-effects-unintended-consequences*/} > 使用严格模式检测不纯的计算 {/*detecting-impure-calculations-with-strict-mode*/}",
+        "oss/react/passing-props-to-a-component.md#Props 如何随时间变化 {/*how-props-change-over-time*/}"
+      ]
+    },
+    {
+      "id": "q026",
+      "type": "in_kb",
+      "retrieve_ms": 25,
+      "top1_score": 0.73,
+      "rank": 1,
+      "top3": [
+        "oss/react/passing-props-to-a-component.md#将 Props 传递给组件",
+        "oss/react/sharing-state-between-components.md#每个状态都对应唯一的数据源 {/*a-single-source-of-truth-for-each-state*/}",
+        "oss/react/sharing-state-between-components.md#举例说明一下状态提升 {/*lifting-state-up-by-example*/} > 第 2 步: 从公共父组件传递硬编码数据 {/*step-2-pass-hardcoded-data-from-the-common-parent*/}"
+      ]
+    },
+    {
+      "id": "q027",
+      "type": "in_kb",
+      "retrieve_ms": 30,
+      "top1_score": 0.6896,
+      "rank": 1,
+      "top3": [
+        "oss/react/writing-markup-with-jsx.md#JSX 规则 {/*the-rules-of-jsx*/} > 3. 使用驼峰式命名法给 <s>所有</s> 大部分属性命名！ {/*3-camelcase-salls-most-of-the-things*/}",
+        "oss/react/writing-markup-with-jsx.md#JSX 规则 {/*the-rules-of-jsx*/} > 3. 使用驼峰式命名法给 <s>所有</s> 大部分属性命名！ {/*3-camelcase-salls-most-of-the-things*/}",
+        "oss/react/writing-markup-with-jsx.md#JSX: 将标签引入 JavaScript {/*jsx-putting-markup-into-javascript*/}"
+      ]
+    },
+    {
+      "id": "q028",
+      "type": "in_kb",
+      "retrieve_ms": 27,
+      "top1_score": 0.6915,
+      "rank": 1,
+      "top3": [
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/} > 完成画廊组件 {/*complete-the-gallery*/}",
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/} > 修复一个错误 {/*fix-a-crash*/}",
+        "oss/react/state-a-components-memory.md#State 是隔离且私有的 {/*state-is-isolated-and-private*/} > 修复一个错误 {/*fix-a-crash*/}"
+      ]
+    },
+    {
+      "id": "q029",
+      "type": "in_kb",
+      "retrieve_ms": 27,
+      "top1_score": 0.7112,
+      "rank": 1,
+      "top3": [
+        "oss/react/managing-state.md#迁移状态逻辑至 Reducer 中 {/*extracting-state-logic-into-a-reducer*/}",
+        "oss/react/managing-state.md#状态管理",
+        "oss/react/managing-state.md#选择 State 结构 {/*choosing-the-state-structure*/}"
+      ]
+    },
+    {
+      "id": "q030",
+      "type": "in_kb",
+      "retrieve_ms": 26,
+      "top1_score": 0.7641,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/path-params.md#路径参数 { #path-parameters } > 预设值 { #predefined-values } > 声明*路径参数* { #declare-a-path-parameter }",
+        "oss/fastapi/path-params.md#路径参数 { #path-parameters } > 预设值 { #predefined-values } > 使用 Python *枚举* { #working-with-python-enumerations }",
+        "oss/fastapi/response-model.md#响应模型 - 返回类型 { #response-model-return-type }"
+      ]
+    },
+    {
+      "id": "q031",
+      "type": "in_kb",
+      "retrieve_ms": 28,
+      "top1_score": 0.7307,
+      "rank": 4,
+      "top3": [
+        "html/fastapi-first-steps.html#第一步¶ > 分步概括¶ > 步骤 3：创建一个*路径操作*¶ > 定义一个*路径操作装饰器*¶",
+        "html/fastapi-first-steps.html#第一步¶ > 分步概括¶ > 步骤 3：创建一个*路径操作*¶ > 定义一个*路径操作装饰器*¶",
+        "html/fastapi-first-steps.html#第一步¶ > 分步概括¶ > 步骤 3：创建一个*路径操作*¶ > 操作¶"
+      ]
+    },
+    {
+      "id": "q032",
+      "type": "in_kb",
+      "retrieve_ms": 26,
+      "top1_score": 0.6269,
+      "rank": 4,
+      "top3": [
+        "html/fastapi-first-steps.html#第一步¶ > OpenAPI¶ > OpenAPI 的用途¶",
+        "html/fastapi-first-steps.html#第一步¶ > 交互式 API 文档¶",
+        "html/fastapi-first-steps.html#第一步¶"
+      ]
+    },
+    {
+      "id": "q033",
+      "type": "in_kb",
+      "retrieve_ms": 36,
+      "top1_score": 0.7519,
+      "rank": 5,
+      "top3": [
+        "oss/fastapi/body-nested-models.md#请求体 - 嵌套模型 { #body-nested-models } > 任意 `dict` 构成的请求体 { #bodies-of-arbitrary-dicts }",
+        "oss/fastapi/body-nested-models.md#请求体 - 嵌套模型 { #body-nested-models } > 纯列表请求体 { #bodies-of-pure-lists }",
+        "oss/fastapi/body-nested-models.md#请求体 - 嵌套模型 { #body-nested-models } > 带有一组子模型的属性 { #attributes-with-lists-of-submodels }"
+      ]
+    },
+    {
+      "id": "q034",
+      "type": "in_kb",
+      "retrieve_ms": 26,
+      "top1_score": 0.7797,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/body-nested-models.md#请求体 - 嵌套模型 { #body-nested-models } > 总结 { #recap }",
+        "oss/fastapi/response-model.md#响应模型 - 返回类型 { #response-model-return-type } > 返回类型与数据过滤 { #return-type-and-data-filtering } > FastAPI 的数据过滤 { #fastapi-data-filtering }",
+        "oss/fastapi/body-nested-models.md#请求体 - 嵌套模型 { #body-nested-models }"
+      ]
+    },
+    {
+      "id": "q035",
+      "type": "in_kb",
+      "retrieve_ms": 27,
+      "top1_score": 0.7193,
+      "rank": 1,
+      "top3": [
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 开发服务器 {#dev-server} > `vite` {#vite}",
+        "html/vite-guide.html#开始 > 浏览器支持",
+        "oss/vite/why.md#为什么选 Vite {#why-vite} > 起源 {#the-origins}"
+      ]
+    },
+    {
+      "id": "q036",
+      "type": "in_kb",
+      "retrieve_ms": 25,
+      "top1_score": 0.6957,
+      "rank": 1,
+      "top3": [
+        "oss/vite/features.md#功能 {#features} > 构建优化 {#build-optimizations} > CSS 代码分割 {#css-code-splitting}",
+        "oss/vite/why.md#为什么选 Vite {#why-vite} > 统一的工具链 {#a-unified-toolchain}",
+        "oss/vite/why.md#为什么选 Vite {#why-vite} > 起源 {#the-origins}"
+      ]
+    },
+    {
+      "id": "q037",
+      "type": "in_kb",
+      "retrieve_ms": 26,
+      "top1_score": 0.7138,
+      "rank": 1,
+      "top3": [
+        "oss/vite/features.md#功能 {#features} > WebAssembly {#webassembly} > ESM 集成 {#esm-integration}",
+        "oss/vite/features.md#功能 {#features} > WebAssembly {#webassembly} > ESM 集成 {#esm-integration}",
+        "oss/vite/features.md#功能 {#features} > WebAssembly {#webassembly}"
+      ]
+    },
+    {
+      "id": "q038",
+      "type": "in_kb",
+      "retrieve_ms": 25,
+      "top1_score": 0.5377,
+      "rank": 1,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 5. 选型依据（可追溯）",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问"
+      ]
+    },
+    {
+      "id": "q039",
+      "type": "out_of_kb",
+      "retrieve_ms": 29,
+      "top1_score": 0.5342,
+      "rank": null,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问",
+        "oss/vite/features.md#功能 {#features} > 构建优化 {#build-optimizations} > 代码块导入映射优化 {#chunk-import-map-optimization}",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 其他 {#others} > `vite optimize` {#vite-optimize} > 选项 {#options-2}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 529,
+      "cost": 0.00047,
+      "citations": [],
+      "context": "[1] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S\n\n[2] 《功能 {#features}》 功能 {#features} > 构建优化 {#build-optimizations} > 代码块导入映射优化 {#chunk-import-map-optimization}\n为了提高代码块的缓存命中率，Vite 可以为代码块创建导入映射，从而避免 ES 模块中缓存级联失效的问题。\n\n例如，考虑以下场景：\n\n```\nEntry --> A ---> C\n```\n\n如果更新了 `C`，本质上只有代码块 `C` 的缓存需要失效。但是，如果 `A` 在静态导入中通过普通 URL 引用 `C`（即 URL 中包含 `C` 的哈希），`A` 的内容也会发生变化，因此 `A` 的缓存同样需要失效。`Entry` 也是如此。\n\n使用导入映射功能可以避免此问题。启用此优化后，Vite 会创建一个将每个代码块 ID 映射到其 URL 的导入映射，并在导入语句中使用代码块 ID 而不是 URL。这样，当某个代码块更新时，只需使该代码块的缓存失效，引用它的代码块不会失效。\n\n请注意，此优化目前不适用于 CSS 和资源。更新资源时，引用它的代码块缓存会失效。不过，失效不会继续级联，导入该失效代码块的其他代码块不会失效。\n\n要启用此功能，请将 [`build.chunkImportMap`](/config/build-options.md#build-chunkimportmap) 设置为 `true`。"
+    },
+    {
+      "id": "q040",
+      "type": "out_of_kb",
+      "retrieve_ms": 72,
+      "top1_score": 0.5512,
+      "rank": null,
+      "top3": [
+        "oss/vite/build.md#构建生产版本 {#building-for-production} > 产物分块策略 {#chunking-strategy}",
+        "oss/vite/features.md#功能 {#features} > Glob 导入 {#glob-import} > 反面匹配模式 {#negative-patterns} > 区分大小写匹配 {#case-sensitive-matching}",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 其他 {#others} > `vite optimize` {#vite-optimize} > 选项 {#options-2}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 628,
+      "cost": 0.000755,
+      "citations": [],
+      "context": "[1] 《构建生产版本 {#building-for-production}》 构建生产版本 {#building-for-production} > 产物分块策略 {#chunking-strategy}\n你可以通过配置 [`build.rolldownOptions.output.codeSplitting`](https://rolldown.rs/reference/OutputOptions.codeSplitting) 来自定义 chunk 分割策略（查看 [Rolldown 相应文档](https://rolldown.rs/in-depth/manual-code-splitting)）。如果你使用的是一个框架，那么请参考他们的文档来了解如何配置分割 chunk。\n\n[2] 《功能 {#features}》 功能 {#features} > Glob 导入 {#glob-import} > 反面匹配模式 {#negative-patterns} > 区分大小写匹配 {#case-sensitive-matching}\n默认情况下，glob 模式匹配区分大小写。你可以使用 `caseSensitive` 选项更改此行为：\n\n```ts twoslash\nimport 'vite/client'\n// ---cut---\nconst modules = import.meta.glob('./dir/module*.js', {\n  caseSensitive: false,\n})\n```\n\n设置 `caseSensitive: false` 后，glob 将忽略大小写匹配文件（例如 `Module.js`、`module.js` 和 `MODULE.js` 都会被 `module*.js` 匹配）。\n\n[3] 《命令行接口 {#command-line-interface}》 命令行接口 {#command-line-interface} > 其他 {#others} > `vite optimize` {#vite-optimize} > 选项 {#options-2}\ncreen`           | 允许或禁用打印日志时清除屏幕 (`boolean`)                                                       \n\ncreen`           | 允许或禁用打印日志时清除屏幕 (`boolean`)                                                                                                   |\n| `--configLoader <loader>` | 使用 `bundle` 来采用 Rolldown 打包配置，或是 `runner`（实验性）来在运行时处理，或是 `native`（实验性）来使用原生运行时加载，默认是 `bundle` |\n| `-d, --debug [feat]`      | 显示调试日志 (`string \\| boolean`)                                                                                                         |\n| `-f, --filter <filter>`   | 过滤调试日志 (`string`)                                                                                                                    "
+    },
+    {
+      "id": "q041",
+      "type": "out_of_kb",
+      "retrieve_ms": 59,
+      "top1_score": 0.5942,
+      "rank": null,
+      "top3": [
+        "oss/vite/features.md#功能 {#features} > TypeScript {#typescript} > 仅执行转译 {#transpile-only}",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问",
+        "oss/vite/features.md#功能 {#features} > TypeScript {#typescript} > TypeScript 编译器选项 {#typescript-compiler-options} > `target` {#target}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。\n\n（参考资料仅提到 Vite 建议将 ESLint 等静态分析检查与转换管道分开、以及可在构建命令之外运行 `tsc --noEmit` [1]，但未涉及公司 CI 流水线中 eslint 与 typecheck 的并行/串行执行方式。）",
+      "answer_ms": 993,
+      "cost": 0.001914,
+      "citations": [
+        1
+      ],
+      "context": "[1] 《功能 {#features}》 功能 {#features} > TypeScript {#typescript} > 仅执行转译 {#transpile-only}\n请注意，Vite 仅执行 `.ts` 文件的转译工作，**并不执行** 任何类型检查。并假定类型检查已经被你的 IDE 或构建过程处理了。\n\nVite 之所以不把类型检查作为转换过程的一部分，是因为这两项工作在本质上是不同的。转译可以在每个文件的基础上进行，与 Vite 的按需编译模式完全吻合。相比之下，类型检查需要了解整个模块图。把类型检查塞进 Vite 的转换管道，将不可避免地损害 Vite 的速度优势。\n\nVite 的工作是尽可能快地将源模块转化为可以在浏览器中运行的形式。为此，我们建议将静态分析检查与 Vite 的转换管道分开。这一原则也适用于其他静态分析检查，例如 ESLint。\n\n- 在构建生产版本时，你可以在 Vite 的构建命令之外运行 `tsc --noEmit`。\n\n- 在开发时，如果你需要更多的 IDE 提示，我们建议在一个单独的进程中运行 `tsc --noEmit --watch`，或者如果你喜欢在浏览器中直接看到上报的类型错误，可以使用 [vite-plugin-checker](https://github.com/fi3ework/vite-plugin-checker)。\n\n[2] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S\n\n[3] 《功能 {#features}》 功能 {#features} > TypeScript {#typescript} > TypeScript 编译器选项 {#typescript-compiler-options} > `target` {#target}\n- [TypeScript 文档](https://www.typescriptlang.org/tsconfig#target)\n\nVite 忽略 `tsconfig.json` 中的 `target` 值，遵循与 [esbuild](https://esbuild.github.io/) 相同的行为。\n\n要在开发中指定目标，可使用 [`oxc.target`](/config/shared-options.html#oxc) 选项，默认值为 `esnext`，以实现最小的转译。在构建中，[`build.target`](/config/build-options.html#build-target) 选项优先于 `oxc.target`，如有需要也可以进行设置。\n\n[4] 《为什么选 Vite {#why-vite}》 为什么选 Vite {#why-vite} > 统一的工具链 {#a-unified-toolchain}\nVite 最初在底层依赖两个独立的工具：[esbuild](https://esbuild.github.io/) 负责开发阶段的快速编译，[Rollup](https://rollupjs.org/) 负责生产构建中的深度优化。这套方案可行，但维护两条流水线带来了不一致性：不同的转换行为、各自独立的插件系统，以及越来越多的粘合代码来保持两者对齐。\n\n[Rolldown](https://rolldown.rs/) 的出现将二者统一为一个打包器：用 Rust 编写以获得原生速度，并与生态系统已依赖的同一套插件 API 兼容。它使用 [Oxc](https://oxc.rs/) 进行解析、转换和压缩。这赋予了 Vite 一条端到端的工具链，其中构建工具、打包器和编译器共同维护，作为一个整体协同演进。\n\n最终的结果是一条从开发到 [生产](./build.md) 的统一流水线。迁移过程经过了精心设计：先发布了 [技术预览版](https://voidzero.dev/posts/announcing-rolldown-vite)，让早期用户验证变更；生态系统 CI 尽早捕获兼容性问题；兼容层则保留了现有配置的支持。\n\n[5] 《功能 {#features}》 功能 {#features} > 构建优化 {#build-optimizations} > 异步 Chunk 加载优化 {#async-chunk-loading-optimization}\n在实际项目中，Rollup 通常会生成 “共用” chunk —— 被两个或以上的其他 chunk 共享的 chunk。与动态导入相结合，会很容易出现下面这种场景：\n\n<script setup>\nimport graphSvg from '../images/graph.svg?raw'\n</script>\n<svg-image :svg=\"graphSvg\" />\n\n在无优化的情境下，当异步 chunk `A` 被导入时，浏览器将必须请求和解析 `A`，然后它才能弄清楚它也需要共用 chunk `C`。这会导致额外的网络往返：\n\n```\nEntry ---> A ---> C\n```\n\nVite 将使用一个预加载步骤自动重写代码，来分割动态导入调用，以实现当 `A` 被请求时，`C` 也将 **同时** 被请求：\n\n```\nEntry ---> (A + C)\n```\n\n`C` 也可能有更深的导入，在未优化的场景中，这会导致更多的网络往返。Vite 的优化会跟踪所有的直接导入，无论导入的深度如何，都能够完全消除不必要的往返。"
+    },
+    {
+      "id": "q042",
+      "type": "out_of_kb",
+      "retrieve_ms": 69,
+      "top1_score": 0.5018,
+      "rank": null,
+      "top3": [
+        "oss/vite/features.md#功能 {#features} > HTML {#html}",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 其他 {#others} > `vite optimize` {#vite-optimize} > 选项 {#options-2}",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 构建 {#build} > `vite build` {#vite-build} > 选项 {#options-1}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 39,
+      "cost": 0.0,
+      "citations": [],
+      "context": ""
+    },
+    {
+      "id": "q043",
+      "type": "out_of_kb",
+      "retrieve_ms": 32,
+      "top1_score": 0.5555,
+      "rank": null,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 387,
+      "cost": 0.001725,
+      "citations": [],
+      "context": "[1] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool）\n  | 低       | SP-C       | 亲历 | 40     |\n| P-04 | 排查生产环境报错时                  | 报错信息只显示某接口 500，需要去日志平\n\n  | 低       | SP-C       | 亲历 | 40     |\n| P-04 | 排查生产环境报错时                  | 报错信息只显示某接口 500，需要去日志平台翻、找对应代码、查最近谁改过这个文件、看是否有相关 Issue——信息散落在 4 个系统里                    | 2           | 30            | 日志平台搜 traceId → Git blame 找改动者 → Issue 列表搜关键字 → 拼凑线索 | AI       | 日志 + 代码仓库 + Issue     | 高       | SP-D       | 亲历 | 60     |\n| P-05 | 周五下午写周报时                    | 周报要从 Git 提交记录、Issue 列表、群聊决策里手工拼凑「这周做了什么」，经常漏记，写完还要花时间回忆                                        | 1           | 25            | 翻 Git log + Issue 筛选 + 聊天记录搜索 → 手工整理成周报模板             | AI       | 代码仓库 + Issue + 聊天记录 | 中       | SP-E      \n\n[2] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool）\n不能做、大概要改哪些模块」，但脑子里没有全局架构图，只能凭经验估算，经常估错                     | 2           | 15            | 凭记忆 + 打开 \n\n不能做、大概要改哪些模块」，但脑子里没有全局架构图，只能凭经验估算，经常估错                     | 2           | 15            | 凭记忆 + 打开 IDE 看代码结构 → 给一个模糊估算                           | AI       | 代码仓库 + 文档库           | 中       | SP-B       | 亲历 | 30     |\n| P-10 | 合并代码后 CI 挂了排查原因时        | CI 报错信息很长，但真正的原因可能只是某依赖版本不兼容或某环境变量没配，需要从几千行日志里找关键错误，每次都要从头读                        | 2           | 20            | 打开 CI 日志 → 搜索 error/fail → 逐段阅读 → 本地复现                    | AI       | CI 日志 + 代码仓库          | 低       | SP-D       | 亲历 | 40     |\n\n[3] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool）\n> 规则：只记亲历/亲眼所见；公司细节抽象描述（不写公司名、产品名、人名、业务数据、内部链接）。\n> 更新：Day03 v0（≥8 条）→ **Day10 v1（≥10 条 + 初评分）** → Day13 选型。\n\n[4] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S\n\n[5] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条）\n*D ≥ 3 且 E ≥ 3**。\n> 只打 3 条候选（覆盖「知识检索 / 规范注入 / 自动化」三种类型）即足以决策；其余 7 条继续沿用上表「初评分」列，不再单独打分（避免为了凑满表格而返工）。\n\n| #    | 痛点                    | SP 映射 | 次/周 | 分/次 | F   | T   | AI  | D   | E   | J   | B   | C   | Score | 门槛 |\n| ---- | ----------------------- | ------- | ----- | ----- | --- | --- | --- | --- | --- | --- | --- | --- | ----- | ---- |\n| P-02 | 查内部组件库/团队规范用法 | SP-A    | 5     | 15    | 5   | 3   | 4   | 3   | 4   | 4   | 4   | 2   | 3.90  | ✅   |\n| P-07 | AI 生成代码不符团队规范  | SP-A    | 8     | 5     | 5   | 2   | 4   | 4   | 4   | 5   | 3   | 3   | 3.85  | ✅   |\n| P-03 | PR 提交前人工自检        | SP-C    | 4     | 10    | 4   | 3   | 2   | 4   | 4   | 2   | 2   | 1   | 3.35  | ✅   |"
+    },
+    {
+      "id": "q044",
+      "type": "out_of_kb",
+      "retrieve_ms": 74,
+      "top1_score": 0.5614,
+      "rank": null,
+      "top3": [
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool） > 观察与疑问",
+        "oss/vite/ssr.md#服务端渲染（SSR） {#server-side-rendering-ssr}",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 528,
+      "cost": 0.001449,
+      "citations": [],
+      "context": "[1] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 观察与疑问\n- **P-02 初评分最高（75）**：内部组件库是「高频 + 中等耗时」，且数据源（代码仓库）可脱敏，最像 WorkPilot 能先落地的场景。\n- **P-03 是「自动化」而非「AI」**：写个 pre-commit hook / CI 检查脚本就能解决，不需要 AI。Day13 若选中 SP-C，可把该检查项作为 Agent 内置规则。**这是「不硬套 AI」的样本条目。**\n- **P-01、P-04 合规风险「高」**：数据只能来自公司内部系统。开发和评测必须用脱敏 / 公开数据复现；无法复现则不能作为主场景。\n- **P-04 与 P-10 同属 SP-D（排障）但数据源不同**：P-04 依赖日志 + 代码 + Issue，P-10 依赖 CI 日志。排障 Agent 需能访问多种数据源。\n- **P-06 与 P-08 同属 SP-A（知识问答）但场景不同**：P-06 是「历史决策检索」，P-08 是「新人 FAQ」。知识库要同时覆盖两类。\n- **P-07 是「AI 工具不好用」类典型**：通用 Copilot 缺团队上下文——这正是 WorkPilot 相对通用 AI 的差异化（注入团队规范 + 代码库上下文 + 出处）。\n- 待定/分歧：P-07 场景包在「新」与 SP-C 之间有歧义（AI 分类也给出 SP-C 或新）；Day13 选型时需明确边界：S\n\n[2] 《服务端渲染（SSR） {#server-side-rendering-ssr}》 服务端渲染（SSR） {#server-side-rendering-ssr}\n:::tip 注意\nSSR 特别指支持在 Node.js 中运行相同应用程序的前端框架（例如 React、Preact、Vue 和 Svelte），将其预渲染成 HTML，最后在客户端进行水合处理。如果你正在寻找与传统服务器端框架的集成，请查看 [后端集成指南](./backend-integration)。\n\n下面的指南还假定你在选择的框架中有使用 SSR 的经验，并且只关注特定于 Vite 的集成细节。\n:::\n\n:::warning 底层 API\n这是一个底层 API，是为库和框架作者准备的。如果你的目标是构建一个应用程序，请确保优先查看 [Awesome Vite SSR 章节](https://github.com/vitejs/awesome-vite#ssr) 中更上层的 SSR 插件和工具。也就是说，大部分应用都是基于 Vite 的底层 API 之上构建的。\n\n目前，Vite 正在用 [环境 API](https://github.com/vitejs/vite/discussions/16358) 来改进 SSR API。查看链接了解更多详情。\n:::\n\n[3] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool）\n  | 低       | SP-C       | 亲历 | 40     |\n| P-04 | 排查生产环境报错时                  | 报错信息只显示某接口 500，需要去日志平\n\n  | 低       | SP-C       | 亲历 | 40     |\n| P-04 | 排查生产环境报错时                  | 报错信息只显示某接口 500，需要去日志平台翻、找对应代码、查最近谁改过这个文件、看是否有相关 Issue——信息散落在 4 个系统里                    | 2           | 30            | 日志平台搜 traceId → Git blame 找改动者 → Issue 列表搜关键字 → 拼凑线索 | AI       | 日志 + 代码仓库 + Issue     | 高       | SP-D       | 亲历 | 60     |\n| P-05 | 周五下午写周报时                    | 周报要从 Git 提交记录、Issue 列表、群聊决策里手工拼凑「这周做了什么」，经常漏记，写完还要花时间回忆                                        | 1           | 25            | 翻 Git log + Issue 筛选 + 聊天记录搜索 → 手工整理成周报模板             | AI       | 代码仓库 + Issue + 聊天记录 | 中       | SP-E      \n\n[4] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条）\n工自检        | SP-C    | 4     | 10    | 4   | 3   | 2   | 4   | 4   | 2   | 2   | 1   | 3.35  | ✅   |\n\n> 分数依据（不是拍脑袋）：\n> - 次数 / 分钟取自本表「频率」「单次耗时」列（初评分 P-02=75、P-07=40、P-03=40 分钟/周）。\n> - P-02 D=3：组件库用法能从**我自己写的笔记 + 公开文档**重建，不必用公司源码，但需要脱敏 → 刚好过门槛。\n> - P-07 SP 映射由「新」改判为 **SP-A**：根因是「AI 不知道团队规范」（知识缺口），而非「不会审查代码」（工具缺口）；改判后不新增场景包，M10 骨架不动。\n> - P-03 AI=2：它是**规则/计算类**（命名、console.log、i18n key、类型完整性），pre-commit hook / CI 脚本即可，不需要 LLM → 过门槛但不作主场景。\n\n[5] 《研发工作痛点池（Pain Pool）》 研发工作痛点池（Pain Pool） > 评分矩阵（2026-10-14 · Day13 精简版：只打候选 3 条） > 选型结论（2026-10-14）\n- **主场景 = SP-A 深化「团队规范与组件用法问答（带引用 Grounded Q&A）」**（对应 P-02 Score 3.90，P-07 Score 3.85）。\n  - 依据 1：非 SP-A 候选中唯一过门槛且 `AI 适配度 ≥ 3` 的是 P-07（3.85），其缺口同样是「缺团队知识」→ 与 P-02 合并进同一知识库回答链路，**不新建场景包**。\n  - 依据 2：排名第 3 的 P-03（SP-C 3.35）AI 适配度仅 2 分，属于「不硬套 AI」样本 → 降级为 Backlog 的自动化检查项，本阶段不投入。\n- **基线**：SP-A（研发知识问答）本就是 P1 核心，今天深化的是它的**语料范围**（团队规范 + 组件用法）与**评测题来源**。\n- **量化的价值**：P-02 75 分钟/周 + P-07 40 分钟/周 = 115 分钟/周损失；按 60% 节省率 ≈ 节省 **69 分钟/周**（写进 definition 时取保守下限 **≥ 60 分钟/周**）。\n- **未打分的 7 条**：不删除、不打分，继续留在本文件；Day14 之后如需辅场景，从 P-01/P-04（合规高，D 会被打到 1–2）与 P-05/P-06/P-08 中选，**今天不做**。"
+    },
+    {
+      "id": "q045",
+      "type": "out_of_kb",
+      "retrieve_ms": 60,
+      "top1_score": 0.5572,
+      "rank": null,
+      "top3": [
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 构建 {#build} > `vite build` {#vite-build} > 选项 {#options-1}",
+        "oss/vite/cli.md#命令行接口 {#command-line-interface} > 开发服务器 {#dev-server} > `vite` {#vite} > 选项 {#options}",
+        "oss/vite/troubleshooting.md#排错指南 {#troubleshooting} > 开发服务器 {#dev-server} > Vite 因 ENOSPC 错误崩溃 {#vite-crashes-with-enospc-error}"
+      ],
+      "refused": true,
+      "answer": "知识库中没有找到与该问题相关的内容。",
+      "answer_ms": 521,
+      "cost": 0.001297,
+      "citations": [],
+      "context": "[1] 《命令行接口 {#command-line-interface}》 命令行接口 {#command-line-interface} > 构建 {#build} > `vite build` {#vite-build} > 选项 {#options-1}\n                    |\n| `--assetsInlineLimit <number>` | 静态资源内联为 base64 编码的阈值，以字节为单位（默认为：`4096`）(`nu\n\n                    |\n| `--assetsInlineLimit <number>` | 静态资源内联为 base64 编码的阈值，以字节为单位（默认为：`4096`）(`number`)                                                                                                     |\n| `--ssr [entry]`                | 为服务端渲染配置指定入口文件 (`string`)                                                                                                                                         |\n| `--sourcemap [output]`         | 构建后输出 source map 文件（默认为：`false`）(`boolean \\| \"inline\" \\| \"hidden\"`)                                                                                          \n\n[2] 《命令行接口 {#command-line-interface}》 命令行接口 {#command-line-interface} > 开发服务器 {#dev-server} > `vite` {#vite} > 选项 {#options}\n                      |\n| `--configLoader <loader>` | 使用 `bundle` 来采用 Rolldown 打包配置，或是 `runner`（实验性）\n\n                      |\n| `--configLoader <loader>` | 使用 `bundle` 来采用 Rolldown 打包配置，或是 `runner`（实验性）来在运行时处理，或是 `native`（实验性）来使用原生运行时加载，默认是 `bundle` |\n| `--profile [name]`        | 启动内置的 Node.js 调试器，并将性能分析文件写入 `<name>.cpuprofile`（查看 [性能瓶颈](/guide/troubleshooting#performance-bottlenecks)）(`boolean \\| string`) |\n| `-d, --debug [feat]`      | 显示调试日志 (`string \\| boolean`)                                                            |\n| `-f, --filter <filter>`   | 过滤调试日志 (`string`)                                                                       |\n| `-m, --mode <mode>`       | 设置环境模式 (`string`)  \n\n[3] 《排错指南 {#troubleshooting}》 排错指南 {#troubleshooting} > 开发服务器 {#dev-server} > Vite 因 ENOSPC 错误崩溃 {#vite-crashes-with-enospc-error}\n $ echo \"fs.inotify.max_user_watches=524288\" | sudo tee -a /etc/sysctl.conf\n  $ sudo sysctl -p\n  ```\n\n- 通过 [`server.watch.ignored`](/config/server-options#server-watch) 将包含大量文件的目录排除在文件监听范围之外\n- 通过 [`server.watch.usePolling`](/config/server-options#server-watch) 使用轮询代替文件系统事件监听。请注意，轮询会消耗更多 CPU 资源\n\n[4] 《构建生产版本 {#building-for-production}》 构建生产版本 {#building-for-production} > 产物分块策略 {#chunking-strategy}\n你可以通过配置 [`build.rolldownOptions.output.codeSplitting`](https://rolldown.rs/reference/OutputOptions.codeSplitting) 来自定义 chunk 分割策略（查看 [Rolldown 相应文档](https://rolldown.rs/in-depth/manual-code-splitting)）。如果你使用的是一个框架，那么请参考他们的文档来了解如何配置分割 chunk。\n\n[5] 《排错指南 {#troubleshooting}》 排错指南 {#troubleshooting} > 开发服务器 {#dev-server} > Vite 因 ENOSPC 错误崩溃 {#vite-crashes-with-enospc-error}\n如果你在 Linux 上看到如下错误：\n\n> Error: ENOSPC: System limit for number of file watchers reached\n\n这是因为你的项目目录中文件过多（例如有大量图片或资源文件），超出了系统文件监听器的限制。Linux 默认的文件监听器数量上限约为 8,192 到 10,000。\n\n要解决此问题，你可以：\n\n- 提高系统文件监听器的数量上限：\n\n```shell\n  # 查看当前限制值\n  $ cat /proc/sys/fs/inotify/max_user_watches\n  # 临时增加限制值\n  $ sudo sysctl fs.inotify.max_user_watches=524288\n  # 永久生效 —— 添加到 /etc/sysctl.conf（若已存在则编辑该条目）\n  $ echo \"fs.inotify.max_user_watches=524288\" | sudo tee -a /etc/sysctl.conf\n  $ sudo sysctl -p\n  ```"
+    },
+    {
+      "id": "q046",
+      "type": "confusing",
+      "retrieve_ms": 70,
+      "top1_score": 0.6999,
+      "rank": 1,
+      "top3": [
+        "oss/react/managing-state.md#使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}",
+        "oss/react/managing-state.md#使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}",
+        "oss/react/managing-state.md#使用 Reducer 和 Context 拓展你的应用 {/*scaling-up-with-reducer-and-context*/}"
+      ]
+    },
+    {
+      "id": "q047",
+      "type": "confusing",
+      "retrieve_ms": 44,
+      "top1_score": 0.6762,
+      "rank": 1,
+      "top3": [
+        "team/git-branching.md#Git 分支规范（团队样例） > 分支命名 > 命名格式",
+        "team/git-branching.md#Git 分支规范（团队样例） > 提交规范 > 提交信息",
+        "team/git-branching.md#Git 分支规范（团队样例） > 提交规范 > 提交粒度"
+      ]
+    },
+    {
+      "id": "q048",
+      "type": "confusing",
+      "retrieve_ms": 33,
+      "top1_score": 0.72,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/header-params.md#Header 参数 { #header-parameters } > 小结 { #recap }",
+        "oss/fastapi/header-params.md#Header 参数 { #header-parameters } > 声明 `Header` 参数 { #declare-header-parameters }",
+        "oss/fastapi/cookie-params.md#Cookie 参数 { #cookie-parameters } > 声明 `Cookie` 参数 { #declare-cookie-parameters }"
+      ]
+    },
+    {
+      "id": "q049",
+      "type": "confusing",
+      "retrieve_ms": 32,
+      "top1_score": 0.71,
+      "rank": 1,
+      "top3": [
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 模式 {#modes} > NODE_ENV 和 模式 {#node-env-and-modes}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 模式 {#modes} > NODE_ENV 和 模式 {#node-env-and-modes}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes}"
+      ]
+    },
+    {
+      "id": "q050",
+      "type": "confusing",
+      "retrieve_ms": 29,
+      "top1_score": 0.7487,
+      "rank": 1,
+      "top3": [
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/}",
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/} > React 中为什么需要 key？ {/*why-does-react-need-keys*/} > 把列表项提取成一个组件 {/*extracting-a-list-item-component*/}",
+        "oss/react/rendering-lists.md#用 `key` 保持列表项的顺序 {/*keeping-list-items-in-order-with-key*/} > React 中为什么需要 key？ {/*why-does-react-need-keys*/} > 带有分隔符的列表 {/*list-with-a-separator*/}"
+      ]
+    }
+  ]
+}

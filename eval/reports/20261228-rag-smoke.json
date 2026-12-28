@@ -1,0 +1,93 @@
+{
+  "name": "rag-smoke",
+  "date": "2026-12-28 22:49",
+  "config": {
+    "collection": "kb_default",
+    "chunk_size": 600,
+    "overlap": 100,
+    "top_k": 5,
+    "retrieval": "dense",
+    "score_threshold": 0.52,
+    "embed_model": "bge-m3",
+    "answer_prompt": "qa_answer.v2",
+    "git_sha": "48444dc",
+    "dataset": "/Users/infinity/lab/workpilot/eval/datasets/kb_qa.jsonl"
+  },
+  "metrics": {
+    "hit@1": 0.8,
+    "hit@3": 0.8,
+    "hit@5": 1.0,
+    "mrr": 0.84,
+    "refusal_acc_out_of_kb": null,
+    "false_refusal_in_kb": null,
+    "retrieve_p50_ms": 33,
+    "retrieve_p95_ms": 169,
+    "answer_p95_ms": 0.0,
+    "cost_total": 0,
+    "top1_mean_in_kb": 0.7087,
+    "top1_mean_out_of_kb": null,
+    "cost_per_question": 0.0
+  },
+  "rows": [
+    {
+      "id": "q001",
+      "type": "in_kb",
+      "retrieve_ms": 169,
+      "top1_score": 0.7921,
+      "rank": 1,
+      "top3": [
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 可选参数 { #optional-parameters }",
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 多个路径和查询参数 { #multiple-path-and-query-parameters }",
+        "oss/fastapi/query-params.md#查询参数 { #query-parameters } > 查询参数类型转换 { #query-parameter-type-conversion }"
+      ]
+    },
+    {
+      "id": "q002",
+      "type": "in_kb",
+      "retrieve_ms": 61,
+      "top1_score": 0.7468,
+      "rank": 1,
+      "top3": [
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > HTML 环境变量替换 {#html-constant-replacement}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}"
+      ]
+    },
+    {
+      "id": "q005",
+      "type": "in_kb",
+      "retrieve_ms": 33,
+      "top1_score": 0.6104,
+      "rank": 5,
+      "top3": [
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 5. 选型依据（可追溯）",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}",
+        "oss/vite/env-and-mode.md#环境变量和模式 {#env-variables-and-modes} > 环境变量 {#env-variables} > `.env` 文件 {#env-files}"
+      ]
+    },
+    {
+      "id": "q006",
+      "type": "in_kb",
+      "retrieve_ms": 32,
+      "top1_score": 0.6532,
+      "rank": 1,
+      "top3": [
+        "notes/PROJECT_STANDARD.md#项目规范 > §5 版本号与 tag",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 5. 选型依据（可追溯）",
+        "notes/da01-definition.md#DA-01 定义：WorkPilot（2026-10-14 · v1） > 3. 明确不做（v0.x–v1.0）"
+      ]
+    },
+    {
+      "id": "q007",
+      "type": "in_kb",
+      "retrieve_ms": 29,
+      "top1_score": 0.7408,
+      "rank": 1,
+      "top3": [
+        "team/release-runbook.md#发布流程 Runbook（团队样例） > 发布执行 > 灰度与回滚",
+        "oss/react/keeping-components-pure.md#哪些地方 **可能** 引发副作用 {/*where-you-can-cause-side-effects*/} > 修复损坏的故事集 {/*fix-a-broken-story-tray*/}",
+        "notes/pain-pool.md#研发工作痛点池（Pain Pool）"
+      ]
+    }
+  ]
+}

@@ -54,6 +54,20 @@ def load_tasks(path: Path) -> list[dict]:
     return tasks
 
 
+def build_task_text(task: dict) -> str:
+    """把任务文本与数据集的 forbidden_tools 约束拼在一起交给 Agent。
+
+    forbidden_violations 指标衡量的是「Agent 是否遵守显式禁用约束」——前提是约束必须
+    被告知。此前只把 `task` 原文喂给 Agent，禁用工具列表从未下发，指标退化成「碰巧没用
+    到」的运气测量。这里把禁用列表作为约束追加到任务文本，让指标真正有效。
+    """
+    text = task["task"]
+    forbidden = task.get("forbidden_tools") or []
+    if forbidden:
+        text += f"\n\n约束：禁止调用以下工具：{', '.join(forbidden)}。"
+    return text
+
+
 async def run_one(task: dict, graph, run_dir: Path) -> dict:
     tid = task["id"]
     rid = f"eval-{tid}"
@@ -86,7 +100,7 @@ async def run_one(task: dict, graph, run_dir: Path) -> dict:
             "sources": obs.get("sources") or [],
         }
 
-    current = new_turn_input(task["task"])
+    current = new_turn_input(build_task_text(task))
     while True:
         interrupted = False
         async for chunk in graph.astream(current, config, stream_mode="updates"):
@@ -149,6 +163,8 @@ async def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="只跑前 N 条（0=全部）")
     parser.add_argument("--name", default=None, help="run 目录名（默认时间戳）")
     parser.add_argument("--category", default=None, help="只跑某分类，如 breakdown")
+    parser.add_argument("--ids", nargs="+", default=None, help="只跑指定 id 子集，如 --ids kb-01 repo-01")
+    parser.add_argument("--summary", default=None, help="把聚合指标写到指定 JSON 文件（供 compare_eval.py 对比）")
     args = parser.parse_args()
 
     path = Path(args.dataset)
@@ -159,6 +175,9 @@ async def main() -> int:
     tasks = load_tasks(path)
     if args.category:
         tasks = [t for t in tasks if t.get("category") == args.category]
+    if args.ids:
+        wanted = set(args.ids)
+        tasks = [t for t in tasks if t.get("id") in wanted]
     if args.limit > 0:
         tasks = tasks[: args.limit]
 
@@ -199,11 +218,13 @@ async def main() -> int:
     graph = build_graph(checkpointer=InMemorySaver())
 
     summary = {"run": run_name, "tasks": [], "completed": 0, "no_answer": 0, "errored": 0}
+    results: dict[str, dict] = {}
     for i, task in enumerate(tasks, start=1):
         tid = task["id"]
         print(f"[{i}/{len(tasks)}] {tid} ... ", end="", flush=True)
         try:
             result = await run_one(task, graph, run_dir)
+            results[tid] = result
             # 运行器只负责「跑出轨迹」，正确性由 judge 判；这里仅记录是否产出最终回答。
             completed = bool(result["final_answer"])
             result["completed"] = completed
@@ -231,6 +252,26 @@ async def main() -> int:
 
     if mcp_toolset is not None:
         await mcp_toolset.aclose()
+
+    if args.summary:
+        # 复用 Day50 的 agent_metrics.aggregate() 写扁平指标；smoke 口径下
+        # task_success_rate = 产出 final_answer 的任务占比（judge 由 eval_agent_report.py 单独算）
+        from agent_metrics import aggregate, task_metrics  # noqa: E402
+
+        rows = []
+        for task in tasks:
+            res = results.get(task["id"])
+            if res is None:
+                continue
+            tm = task_metrics(task, res)
+            tm["judge_pass"] = bool((res.get("final_answer") or "").strip())
+            rows.append(tm)
+        agg = aggregate(rows)
+        agg["errors"] = summary["errored"]
+        out = Path(args.summary)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(agg, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"汇总指标 -> {out}")
 
     (run_dir / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

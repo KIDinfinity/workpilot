@@ -65,6 +65,9 @@ def snapshot(cfg: dict) -> dict:
 async def run(cfg: dict) -> dict:
     lines = Path(cfg["dataset"]).read_text(encoding="utf-8").splitlines()
     rows = [json.loads(line) for line in lines if line.strip()]
+    if cfg.get("ids"):
+        wanted = set(cfg["ids"])
+        rows = [r for r in rows if r.get("id") in wanted]
     gold_path = ROOT_DIR / "eval/datasets/judge_gold.jsonl"
     gold = (
         [
@@ -132,8 +135,10 @@ async def run(cfg: dict) -> dict:
         for k in (1, 3, 5)
     }
     m |= {
-        "mrr": round(sum(1 / r["rank"] for r in ranked if r["rank"]) / len(ranked), 3),
-        "refusal_acc_out_of_kb": round(sum(r["refused"] for r in ook) / len(ook), 3),
+        "mrr": round(sum(1 / r["rank"] for r in ranked if r["rank"]) / len(ranked), 3) if ranked else None,
+        "refusal_acc_out_of_kb": (
+            round(sum(r["refused"] for r in ook) / len(ook), 3) if ook else None
+        ),
         "false_refusal_in_kb": (
             round(sum(r["refused"] for r in inkb_ans) / len(inkb_ans), 3) if inkb_ans else None
         ),
@@ -141,8 +146,8 @@ async def run(cfg: dict) -> dict:
         "retrieve_p95_ms": pct([r["retrieve_ms"] for r in out], 0.95),
         "answer_p95_ms": pct([r["answer_ms"] for r in out if "answer_ms" in r], 0.95),
         "cost_total": round(sum(r.get("cost", 0) for r in out), 6),
-        "top1_mean_in_kb": round(statistics.mean(r["top1_score"] for r in ranked), 4),
-        "top1_mean_out_of_kb": round(statistics.mean(r["top1_score"] for r in ook), 4),
+        "top1_mean_in_kb": round(statistics.mean(r["top1_score"] for r in ranked), 4) if ranked else None,
+        "top1_mean_out_of_kb": round(statistics.mean(r["top1_score"] for r in ook), 4) if ook else None,
     }
     if cfg["judge"]:
         judged_rows = {r["id"]: JudgeResult.model_validate(r["judge"]) for r in out if "judge" in r}
@@ -177,7 +182,12 @@ async def run(cfg: dict) -> dict:
         if gold:
             m["judge_agreement"] = agreement(judged_rows, gold)
     m["cost_per_question"] = round(m["cost_total"] / len(out), 6) if out else None
-    if settings.score_threshold is not None and cfg.get("retrieval", "dense") == "dense":
+    if (
+        settings.score_threshold is not None
+        and cfg.get("retrieval", "dense") == "dense"
+        and ook
+        and ranked
+    ):
         m["threshold_refusal_acc_out_of_kb"] = round(
             sum(r["top1_score"] < settings.score_threshold for r in ook) / len(ook),
             3,
@@ -314,6 +324,8 @@ def main() -> None:
     ap.add_argument("--judge", action="store_true", default=None)
     ap.add_argument("--retrieval", choices=["dense", "hybrid"], default=None)
     ap.add_argument("--stamp", default=None, help="报告文件名日期戳 YYYYMMDD（默认今天）")
+    ap.add_argument("--ids", nargs="+", default=None, help="只跑指定 id 子集，如 --ids q001 q002 q003")
+    ap.add_argument("--summary", default=None, help="把 metrics 写到指定 JSON 文件（供 compare_eval.py 对比）")
     args = ap.parse_args()
 
     # 优先级：命令行 > YAML > settings
@@ -326,6 +338,7 @@ def main() -> None:
         "judge": False,
         "retrieval": settings.retrieval_mode,
         "stamp": time.strftime("%Y%m%d"),
+        "ids": None,
     }
     if args.config:
         cfg |= yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
@@ -338,6 +351,7 @@ def main() -> None:
         ("judge", args.judge),
         ("retrieval", args.retrieval),
         ("stamp", args.stamp),
+        ("ids", args.ids),
     ):
         if val is not None:
             cfg[key] = val
@@ -354,6 +368,12 @@ def main() -> None:
     print(json.dumps(report["metrics"], ensure_ascii=False, indent=2))
     print(f"→ JSON {json_path}")
     print(f"→ MD   {md_path}")
+
+    if args.summary:
+        out = Path(args.summary)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report["metrics"], ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"汇总指标 -> {out}")
 
 
 if __name__ == "__main__":
