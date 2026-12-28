@@ -58,3 +58,24 @@ v0.1 的 8 道私有题全部「拒答/编造」；v0.2 复测 6 道（BC-001~00
 | q036 | 数据缺失 / 期望证据不匹配 | 期望答案要求的压缩与 Rolldown 配置未由当前检索片段充分支持；先核对语料版本与题目来源 | open |
 
 本轮修复后通过的评测题：q005、q022、q028、q038（`fixed(v0.3)`）。
+
+## Agent 评测（v0.9 · 2026-12-29）
+
+报告：[`eval/reports/20261229-agent-v0.9.md`](../reports/20261229-agent-v0.9.md)；数据：`eval/runs/day49-full/`（30 条轨迹）；judge 校准：`eval/calibration/agent_judge_human.jsonl`（一致率 8/8）。
+
+| id          | 类别                 | 现象 | 根因假设 | 修复状态 | 回归用例 |
+| ----------- | -------------------- | ---- | -------- | -------- | -------- |
+| bd-01       | wrong_tool           | 需求「按标签过滤」应拆 3–5 任务并在沙盒仓库为首个任务创建 Issue，但 gitea_issue_create 从未调用，最终「信息不足」 | 沙盒仓库 `sandbox/knowledge-base` 读取被拒后，Agent 直接放弃写流程而非用固定沙盒仓库创建 Issue | open | 重跑 bd-01，断言出现 gitea_issue_create 调用且 issue 创建成功 |
+| repo-01     | tool_error_unrecovered | 读 deploy/docker-compose.yml 列 dev 服务与端口，gitea_repo_read 权限拒绝 + duplicate_call_blocked 重试，最终答「信息不足」 | `GITEA_READ_REPOS` 白名单无任务引用的仓库，且 Agent 未尝试 ext.fs 本地文件兜底 | open | 重跑 repo-01，断言列出 docker-compose 服务与端口 |
+| research-02 | tool_error_unrecovered | 调研某依赖 breaking changes，web_search 两次 timeout，答案把 breaking changes 写成「待确认」 | 网络超时未触发重试/换源（如 http_fetch）的恢复路径 | open | 重跑 research-02，断言 breaking changes 给出明确结论 |
+| kb-03       | loop                 | 问项目记录哪些 ADR，kb_search 只返回 docs/adr 目录清单与模板，Agent fallback 读仓库被拒，只答模板格式，漏 LangGraph/Qdrant/Caddy | kb_search 语料缺 ADR 正文；Agent 拿不到正文时步数超限（step_overrun） | open | 重跑 kb-03，断言覆盖 LangGraph/Qdrant/Caddy 三项 |
+| mt-01       | tool_error_unrecovered | runbook.md 备份章节与 backup.sh 对照，gitea 被拒 + ext.fs read 重复调用被拦，未完成对照 | 多工具协作时一个数据源失败未切换到有效兜底路径 | open | 重跑 mt-01，断言给出 runbook 与 backup.sh 的一致性结论 |
+| research-06 | other                | architecture.md 与 FastAPI 官方部署建议对照，gitea 被拒 + web_search 超时，fact_coverage=0 | 双数据源同时失效（权限 + 网络），无任一事实被覆盖 | open | 重跑 research-06，断言覆盖 architecture.md 的部署方式 |
+
+### v0.9 根因分布
+
+- 数据源不可达（gitea 白名单不匹配 / web_search 超时）：repo-01、research-02、research-06（及多数 repo_qa/research 失败）——占失败主因，属环境配置而非 Agent 能力。
+- 写工具未触发（wrong_tool）：bd-01~04。
+- 步数超限 / 重复调用（loop）：kb-03、kb-04、repo-05、repo-06、research-03。
+
+Day51 修复顺序建议：先修数据源可达性（白名单 + 超时重试），再修写工具触发，最后治 loop。

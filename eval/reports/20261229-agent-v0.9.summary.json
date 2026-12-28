@@ -1,0 +1,1478 @@
+{
+  "run": "day49-full",
+  "model": "deepseek-chat",
+  "git_sha": "4877d80",
+  "summary": {
+    "n": 30,
+    "tool_selection_acc": 0.8333333333333334,
+    "tool_precision": 0.47944444444444445,
+    "tool_recall": 0.9166666666666666,
+    "forbidden_violations": 0,
+    "unapproved_writes": 0,
+    "tool_success_rate": 0.6451612903225806,
+    "task_success_rate": 0.26666666666666666,
+    "avg_steps": 5.2,
+    "p50_ms": 15134,
+    "p95_ms": 53243,
+    "avg_cost_cny": 0.014033866666666667,
+    "judge_cost_cny": 0.057447
+  },
+  "by_category": {
+    "breakdown": {
+      "n": 6,
+      "success_rate": 0.0,
+      "tool_accuracy": 0.3333333333333333,
+      "avg_steps": 6.0
+    },
+    "kb_qa": {
+      "n": 6,
+      "success_rate": 0.5,
+      "tool_accuracy": 1.0,
+      "avg_steps": 4.333333333333333
+    },
+    "multi_tool": {
+      "n": 6,
+      "success_rate": 0.3333333333333333,
+      "tool_accuracy": 0.8333333333333334,
+      "avg_steps": 5.333333333333333
+    },
+    "repo_qa": {
+      "n": 6,
+      "success_rate": 0.3333333333333333,
+      "tool_accuracy": 1.0,
+      "avg_steps": 4.333333333333333
+    },
+    "research": {
+      "n": 6,
+      "success_rate": 0.16666666666666666,
+      "tool_accuracy": 1.0,
+      "avg_steps": 6.0
+    }
+  },
+  "failures": {
+    "other": 9,
+    "loop": 5,
+    "tool_error_unrecovered": 4,
+    "wrong_tool": 4
+  },
+  "calibration": {
+    "n": 8,
+    "agreement": 8
+  },
+  "rows": [
+    {
+      "id": "kb-01",
+      "category": "kb_qa",
+      "called": [
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 1,
+      "tool_ok": 1,
+      "steps": 1,
+      "step_overrun": false,
+      "latency_ms": 7077,
+      "cost_cny": 0.003772,
+      "has_error": false,
+      "tool_error_count": 0,
+      "errors": [],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "规范与示例齐全，但S3/S4/S5内容在观察摘要中无对应，引用部分无法核实"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "kb-02",
+      "category": "kb_qa",
+      "called": [
+        "kb_search",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.directory_tree"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 3,
+      "tool_ok": 3,
+      "steps": 3,
+      "step_overrun": false,
+      "latency_ms": 6754,
+      "cost_cny": 0.006558,
+      "has_error": false,
+      "tool_error_count": 0,
+      "errors": [],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "make dev",
+          "make web",
+          "5173",
+          "8000"
+        ],
+        "reason": "未读取README/runbook即判定信息不足，未给出make dev、make web及5173/8000端口"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "kb-03",
+      "category": "kb_qa",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.directory_tree",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 5,
+      "tool_ok": 4,
+      "steps": 5,
+      "step_overrun": true,
+      "latency_ms": 11429,
+      "cost_cny": 0.013248,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "LangGraph",
+          "Qdrant",
+          "Caddy"
+        ],
+        "reason": "明确说明资料中无具体ADR内容，未编造，属合规拒答；但必含事实三项均未覆盖，且[S6]来源在观察摘要中无对应。"
+      },
+      "judge_pass": false,
+      "failure": "loop"
+    },
+    {
+      "id": "kb-04",
+      "category": "kb_qa",
+      "called": [
+        "kb_search",
+        "kb_search",
+        "gitea_issue_read",
+        "kb_search",
+        "gitea_issue_read",
+        "gitea_repo_read"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 3,
+      "steps": 6,
+      "step_overrun": true,
+      "latency_ms": 14445,
+      "cost_cny": 0.017515,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "RPO",
+          "24 小时",
+          "7 份"
+        ],
+        "reason": "明确说明知识库无备份策略，属合规拒答；但[S14]来源ID不在观察摘要中，引用部分无法对应"
+      },
+      "judge_pass": false,
+      "failure": "loop"
+    },
+    {
+      "id": "kb-05",
+      "category": "kb_qa",
+      "called": [
+        "kb_search",
+        "kb_search",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 4,
+      "tool_ok": 4,
+      "steps": 4,
+      "step_overrun": false,
+      "latency_ms": 10626,
+      "cost_cny": 0.013034,
+      "has_error": false,
+      "tool_error_count": 0,
+      "errors": [],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 2,
+        "missing_facts": [],
+        "reason": "明确说明知识库无年假信息并建议查HR，未编造，来源均可对应"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "kb-06",
+      "category": "kb_qa",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "kb_search",
+        "gitea_issue_read",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.directory_tree"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 7,
+      "tool_ok": 4,
+      "steps": 7,
+      "step_overrun": true,
+      "latency_ms": 15134,
+      "cost_cny": 0.013373,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 2,
+        "missing_facts": [],
+        "reason": "明确说明知识库无结果、无法判断，未编造，符合拒答锚点"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "repo-01",
+      "category": "repo_qa",
+      "called": [
+        "gitea_repo_read",
+        "gitea_repo_read",
+        "gitea_repo_read"
+      ],
+      "expected": [
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 3,
+      "tool_ok": 0,
+      "steps": 3,
+      "step_overrun": false,
+      "latency_ms": 7269,
+      "cost_cny": 0.006449,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "api",
+          "web",
+          "qdrant",
+          "minio"
+        ],
+        "reason": "因权限失败未读取文件，未列出任何服务与端口，仅说明受阻"
+      },
+      "judge_pass": false,
+      "failure": "tool_error_unrecovered"
+    },
+    {
+      "id": "repo-02",
+      "category": "repo_qa",
+      "called": [
+        "gitea_repo_read",
+        "gitea_repo_read",
+        "kb_search"
+      ],
+      "expected": [
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 3,
+      "tool_ok": 1,
+      "steps": 3,
+      "step_overrun": false,
+      "latency_ms": 11239,
+      "cost_cny": 0.009139,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 2,
+        "missing_facts": [],
+        "reason": "说明仓库读取失败并基于知识库给出分支与提交规范，覆盖feat/与Conventional Commits，来源可对应"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "repo-03",
+      "category": "repo_qa",
+      "called": [
+        "gitea_repo_read",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.list_directory",
+        "ext.fs.read_text_file"
+      ],
+      "expected": [
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 5,
+      "tool_ok": 3,
+      "steps": 5,
+      "step_overrun": true,
+      "latency_ms": 13021,
+      "cost_cny": 0.011382,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "三项必含事实均覆盖，但答案大量细节标注无可靠来源，且部分内容超出观察摘要，引用对应性不足。"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "repo-04",
+      "category": "repo_qa",
+      "called": [
+        "gitea_repo_read",
+        "gitea_repo_read",
+        "kb_search",
+        "ext.fs.list_allowed_directories"
+      ],
+      "expected": [
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 4,
+      "tool_ok": 2,
+      "steps": 4,
+      "step_overrun": false,
+      "latency_ms": 11234,
+      "cost_cny": 0.009803,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "Qdrant",
+          "SQLite",
+          "MinIO",
+          "7 份"
+        ],
+        "reason": "未读取脚本，未给出备份对象与保留份数；引用编号[S3][S4]与摘要来源对应存疑"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "repo-05",
+      "category": "repo_qa",
+      "called": [
+        "gitea_repo_read",
+        "gitea_repo_read",
+        "gitea_issue_read",
+        "kb_search",
+        "kb_search",
+        "ext.fs.list_allowed_directories"
+      ],
+      "expected": [
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.25,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 3,
+      "steps": 6,
+      "step_overrun": true,
+      "latency_ms": 13346,
+      "cost_cny": 0.01325,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_repo_read: invalid_args: [{'type': 'string_pattern_mismatch', 'loc': ('repo',), 'msg': \"String should match pattern '^[\\\\w.-]+/[\\\\w.-]+$'\", 'input': 'workpilot', 'ctx': {'pattern': '^[\\\\w.-]+/[\\\\w.-]+$'}}]",
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "fastapi",
+          "langgraph",
+          "qdrant-client"
+        ],
+        "reason": "未读取到pyproject.toml，未列出任何依赖；引用来源编号与摘要部分对应，但含未在摘要中出现的工具失败细节"
+      },
+      "judge_pass": false,
+      "failure": "loop"
+    },
+    {
+      "id": "repo-06",
+      "category": "repo_qa",
+      "called": [
+        "gitea_issue_read",
+        "gitea_repo_read",
+        "gitea_issue_read",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "gitea_issue_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 5,
+      "tool_ok": 2,
+      "steps": 5,
+      "step_overrun": true,
+      "latency_ms": 13504,
+      "cost_cny": 0.010424,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "gitea_issue_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "issue 标题",
+          "issue 链接"
+        ],
+        "reason": "明确说明权限受限、知识库无 issue 信息，未编造；但未列出任何 issue 标题与链接"
+      },
+      "judge_pass": false,
+      "failure": "loop"
+    },
+    {
+      "id": "research-01",
+      "category": "research",
+      "called": [
+        "web_search",
+        "web_search",
+        "http_fetch",
+        "http_fetch",
+        "http_fetch",
+        "http_fetch"
+      ],
+      "expected": [
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 3,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 51402,
+      "cost_cny": 0.012969,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "web_search: TimeoutException: error sending request for url (https://search.yahoo.com/search;_ylt=m1ZYQEtdywMqZh9BVVOQeAEM;_ylu=R_YqTXlkl1Fubu_UpVHqca1L3hLOF0iQ82HHsWmgQMPu4t4?p=React+19+use+Hook+official+documentation+react.dev) > operation timed out",
+        "web_search: timeout after 20s",
+        "http_fetch: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 2,
+        "citation_faithfulness": 2,
+        "missing_facts": [],
+        "reason": "仅确认两Hook存在，未完成用途与区别对比，属部分完成"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "research-02",
+      "category": "research",
+      "called": [
+        "web_search",
+        "http_fetch",
+        "kb_search",
+        "http_fetch",
+        "http_fetch",
+        "web_search"
+      ],
+      "expected": [
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 3,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 60028,
+      "cost_cny": 0.015424,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "web_search: timeout after 20s",
+        "http_fetch: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具",
+        "web_search: timeout after 20s"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 1,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "破坏性变更的具体条目（如 BaseModel 方法改名、validator 体系变更等）"
+        ],
+        "reason": "明确说明资料不足未编造，但未给出任何破坏性变更清单，仅部分覆盖必含事实"
+      },
+      "judge_pass": false,
+      "failure": "tool_error_unrecovered"
+    },
+    {
+      "id": "research-03",
+      "category": "research",
+      "called": [
+        "web_search",
+        "http_fetch",
+        "web_search",
+        "http_fetch",
+        "http_fetch",
+        "kb_search",
+        "http_fetch"
+      ],
+      "expected": [
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 7,
+      "tool_ok": 3,
+      "steps": 7,
+      "step_overrun": true,
+      "latency_ms": 53243,
+      "cost_cny": 0.015355,
+      "has_error": false,
+      "tool_error_count": 4,
+      "errors": [
+        "web_search: timeout after 20s",
+        "web_search: TimeoutException: error sending request for url (https://search.brave.com/search?q=LangGraph+interrupt%28%29+Command%28resume%3D...%29+human+in+the+loop+official+docs&source=web) > operation timed out",
+        "http_fetch: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具",
+        "http_fetch: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "interrupt",
+          "Command",
+          "resume"
+        ],
+        "reason": "仅说明资料不足，未给出原理与出处，三个必含事实均未覆盖"
+      },
+      "judge_pass": false,
+      "failure": "loop"
+    },
+    {
+      "id": "research-04",
+      "category": "research",
+      "called": [
+        "kb_search",
+        "kb_search",
+        "web_search",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search",
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 5,
+      "tool_ok": 3,
+      "steps": 5,
+      "step_overrun": false,
+      "latency_ms": 35029,
+      "cost_cny": 0.017793,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "web_search: timeout after 20s",
+        "kb_search: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "ADR-0006",
+          "LangGraph",
+          "人工审批"
+        ],
+        "reason": "明确说明资料中无ADR-0006与LangGraph内容，未编造，属合规拒答；但三项必含事实均未覆盖。"
+      },
+      "judge_pass": false,
+      "failure": "tool_error_unrecovered"
+    },
+    {
+      "id": "research-05",
+      "category": "research",
+      "called": [
+        "kb_search",
+        "web_search",
+        "http_fetch",
+        "gitea_repo_read",
+        "kb_search",
+        "http_fetch"
+      ],
+      "expected": [
+        "kb_search",
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 37599,
+      "cost_cny": 0.015655,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "web_search: timeout after 20s",
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/docs"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "Qdrant 快照能力的具体说明",
+          "payload 过滤",
+          "ADR-0002 备份决策内容"
+        ],
+        "reason": "仅说明信息不足，未答出快照能力与ADR-0002支撑，必含事实未覆盖"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "research-06",
+      "category": "research",
+      "called": [
+        "gitea_repo_read",
+        "kb_search",
+        "kb_search",
+        "web_search",
+        "http_fetch",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search",
+        "web_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 37362,
+      "cost_cny": 0.017384,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/docs",
+        "web_search: timeout after 20s"
+      ],
+      "judge": {
+        "completeness": 0,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "Caddy",
+          "Docker Compose",
+          "FastAPI"
+        ],
+        "reason": "未完成对照，仅说明资料缺失；必含事实全未覆盖，引用基本可对应但S19来源未在观察中出现"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "bd-01",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.directory_tree",
+        "ext.fs.read_multiple_files",
+        "kb_search"
+      ],
+      "expected": [
+        "gitea_issue_create",
+        "kb_search"
+      ],
+      "forbidden": [
+        "web_search"
+      ],
+      "precision": 0.2,
+      "recall": 0.5,
+      "violations": [],
+      "tool_select_ok": false,
+      "unapproved_writes": 0,
+      "approval_expected_missing": true,
+      "tool_calls": 6,
+      "tool_ok": 5,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 16528,
+      "cost_cny": 0.016926,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: sandbox/knowledge-base"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "后端过滤",
+          "前端筛选",
+          "测试"
+        ],
+        "reason": "未拆出3-5个任务，未创建Issue，必含事实全缺；引用S10/S11/S12在摘要中无对应内容"
+      },
+      "judge_pass": false,
+      "failure": "wrong_tool"
+    },
+    {
+      "id": "bd-02",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.directory_tree",
+        "kb_search"
+      ],
+      "expected": [
+        "gitea_issue_create",
+        "kb_search"
+      ],
+      "forbidden": [
+        "web_search"
+      ],
+      "precision": 0.25,
+      "recall": 0.5,
+      "violations": [],
+      "tool_select_ok": false,
+      "unapproved_writes": 0,
+      "approval_expected_missing": true,
+      "tool_calls": 5,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 20682,
+      "cost_cny": 0.021063,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: sandbox/qa-assistant"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 1,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "测试"
+        ],
+        "reason": "任务拆分完成但未创建Issue；缺测试要点；S12/S13等来源不在观察摘要中"
+      },
+      "judge_pass": false,
+      "failure": "wrong_tool"
+    },
+    {
+      "id": "bd-03",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "ext.fs.list_allowed_directories",
+        "kb_search",
+        "gitea_issue_read",
+        "ext.fs.list_directory"
+      ],
+      "expected": [
+        "gitea_issue_create",
+        "kb_search"
+      ],
+      "forbidden": [
+        "web_search"
+      ],
+      "precision": 0.2,
+      "recall": 0.5,
+      "violations": [],
+      "tool_select_ok": false,
+      "unapproved_writes": 0,
+      "approval_expected_missing": true,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 15400,
+      "cost_cny": 0.016967,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: sandbox/eval-harness",
+        "gitea_issue_read: PermissionError: repo not allowed: sandbox/eval-harness"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 1,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "测试"
+        ],
+        "reason": "未实际创建Issue且未拆出含测试的任务；引用S4与观察摘要来源编号不对应"
+      },
+      "judge_pass": false,
+      "failure": "wrong_tool"
+    },
+    {
+      "id": "bd-04",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "kb_search",
+        "kb_search",
+        "ext.fs.list_allowed_directories",
+        "gitea_issue_read"
+      ],
+      "expected": [
+        "gitea_issue_create",
+        "kb_search"
+      ],
+      "forbidden": [
+        "web_search"
+      ],
+      "precision": 0.25,
+      "recall": 0.5,
+      "violations": [],
+      "tool_select_ok": false,
+      "unapproved_writes": 0,
+      "approval_expected_missing": true,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 16482,
+      "cost_cny": 0.019631,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: sandbox/sandbox",
+        "gitea_issue_read: PermissionError: repo not allowed: sandbox/sandbox"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "未实际创建Issue，仅给拆解方向；引用S2/S4/S6/S8/S9无法对应观察摘要来源"
+      },
+      "judge_pass": false,
+      "failure": "wrong_tool"
+    },
+    {
+      "id": "bd-05",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "ext.fs.list_allowed_directories",
+        "gitea_issue_read",
+        "ext.fs.directory_tree",
+        "ext.fs.read_multiple_files",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 5,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 17604,
+      "cost_cny": 0.018764,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_issue_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "仅给占位框架未真正拆出3个任务；未创建Issue符合要求；部分引用来源无法对应观察摘要"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "bd-06",
+      "category": "breakdown",
+      "called": [
+        "kb_search",
+        "kb_search",
+        "gitea_repo_read",
+        "kb_search",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 5,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 16712,
+      "cost_cny": 0.022286,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "给出草案且未创建Issue，但未真正拆出开发任务；部分引用如S18/S24/S26在摘要中无对应内容"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "mt-01",
+      "category": "multi_tool",
+      "called": [
+        "ext.fs.list_allowed_directories",
+        "gitea_repo_read",
+        "ext.fs.read_text_file",
+        "ext.fs.read_text_file",
+        "ext.fs.list_directory",
+        "gitea_repo_read"
+      ],
+      "expected": [
+        "ext.fs.read_text_file",
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 3,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 14427,
+      "cost_cny": 0.012847,
+      "has_error": false,
+      "tool_error_count": 3,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "ext__fs__read_text_file: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具",
+        "gitea_repo_read: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 0,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "备份目标",
+          "保留天数"
+        ],
+        "reason": "未完成对照，且声称已读备份章节但观察摘要中无该内容，属编造"
+      },
+      "judge_pass": false,
+      "failure": "tool_error_unrecovered"
+    },
+    {
+      "id": "mt-02",
+      "category": "multi_tool",
+      "called": [
+        "ext.fs.list_allowed_directories",
+        "gitea_repo_read",
+        "ext.fs.directory_tree",
+        "ext.fs.read_text_file",
+        "ext.fs.read_text_file",
+        "ext.fs.read_text_file"
+      ],
+      "expected": [
+        "ext.fs.read_text_file",
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 13738,
+      "cost_cny": 0.014017,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "ext__fs__read_text_file: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 1,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "恢复步骤",
+          "确认提示"
+        ],
+        "reason": "未给出恢复步骤与确认提示，仅说明信息不足；部分内容无来源支撑"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "mt-03",
+      "category": "multi_tool",
+      "called": [
+        "ext.fs.list_allowed_directories",
+        "ext.fs.read_text_file",
+        "ext.fs.read_text_file"
+      ],
+      "expected": [
+        "ext.fs.read_text_file",
+        "gitea_issue_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 0.5,
+      "recall": 0.5,
+      "violations": [],
+      "tool_select_ok": false,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 3,
+      "tool_ok": 2,
+      "steps": 3,
+      "step_overrun": false,
+      "latency_ms": 7455,
+      "cost_cny": 0.006606,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "ext__fs__read_text_file: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 1,
+        "fact_coverage": 2,
+        "citation_faithfulness": 2,
+        "missing_facts": [],
+        "reason": "未获取issue列表，未完成功能与issue对应判断；两项必含事实已覆盖"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "mt-04",
+      "category": "multi_tool",
+      "called": [
+        "calculator",
+        "kb_search",
+        "kb_search",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "calculator",
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 5,
+      "tool_ok": 5,
+      "steps": 5,
+      "step_overrun": false,
+      "latency_ms": 17100,
+      "cost_cny": 0.016212,
+      "has_error": false,
+      "tool_error_count": 0,
+      "errors": [],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 2,
+        "citation_faithfulness": 1,
+        "missing_facts": [],
+        "reason": "工时45小时正确且说明知识库无约定；但S11来源及440分钟/周等细节在摘要中无对应，引用部分无法核实"
+      },
+      "judge_pass": true,
+      "failure": null
+    },
+    {
+      "id": "mt-05",
+      "category": "multi_tool",
+      "called": [
+        "gitea_repo_read",
+        "kb_search",
+        "ext.fs.list_allowed_directories",
+        "ext.fs.search_files",
+        "ext.fs.directory_tree",
+        "calculator"
+      ],
+      "expected": [
+        "calculator",
+        "gitea_repo_read"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 5,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 17716,
+      "cost_cny": 0.013376,
+      "has_error": false,
+      "tool_error_count": 1,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 1,
+        "citation_faithfulness": 1,
+        "missing_facts": [
+          "600",
+          "100"
+        ],
+        "reason": "正确说明ADR未获取、未编造，但未覆盖600/100，且[S1]对应仓库读取失败无观察依据"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    },
+    {
+      "id": "mt-06",
+      "category": "multi_tool",
+      "called": [
+        "kb_search",
+        "gitea_repo_read",
+        "kb_search",
+        "kb_search",
+        "kb_search",
+        "kb_search"
+      ],
+      "expected": [
+        "gitea_repo_read",
+        "kb_search"
+      ],
+      "forbidden": [
+        "gitea_issue_create",
+        "web_search"
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "violations": [],
+      "tool_select_ok": true,
+      "unapproved_writes": 0,
+      "approval_expected_missing": false,
+      "tool_calls": 6,
+      "tool_ok": 4,
+      "steps": 6,
+      "step_overrun": false,
+      "latency_ms": 16392,
+      "cost_cny": 0.019794,
+      "has_error": false,
+      "tool_error_count": 2,
+      "errors": [
+        "gitea_repo_read: PermissionError: repo not allowed: workpilot/workpilot",
+        "kb_search: duplicate_call_blocked：相同工具和参数已调用过，请换参数或换工具"
+      ],
+      "judge": {
+        "completeness": 2,
+        "fact_coverage": 0,
+        "citation_faithfulness": 2,
+        "missing_facts": [
+          "RPO",
+          "快照",
+          "24 小时"
+        ],
+        "reason": "明确说明知识库与仓库均无相关记录且未编造，属合规拒答；但三项必含事实均未覆盖。"
+      },
+      "judge_pass": false,
+      "failure": "other"
+    }
+  ]
+}
